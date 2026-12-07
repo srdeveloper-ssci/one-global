@@ -47,17 +47,16 @@ const CARDS = [
     pos: "lg:top-[calc(565*var(--u))] lg:left-[calc(292*var(--u))]",
     pad: "lg:pt-[calc(25*var(--u))] lg:pl-[calc(38*var(--u))]",
     shape: "rounded-tl-[50px] rounded-tr-[45px] rounded-bl-[50px] lg:rounded-tl-[calc(50*var(--u))] lg:rounded-tr-[calc(45*var(--u))] lg:rounded-bl-[calc(50*var(--u))]",
-    line: "border-glass-line",
   },
   {
-    // Figma "Blur_bottom" 3102:1060 (mirrored) at (847, 1311), 377 × 129
+    // Figma "Blur_bottom" 3102:1060 (mirrored) at (847, 1311), 377 × 129 — moved to x 789 so it
+    // overlaps the orb by the same 143 px as "Immersive Play" (mirror of its position)
     title: "Curated Dining",
     body: "Specialty cafés, exceptional food and warm service.",
     side: "right" as const,
-    pos: "lg:top-[calc(411*var(--u))] lg:left-[calc(847*var(--u))]",
+    pos: "lg:top-[calc(411*var(--u))] lg:left-[calc(789*var(--u))]",
     pad: "lg:pt-[calc(24*var(--u))] lg:pl-[calc(28*var(--u))]",
     shape: "rounded-tl-[45px] rounded-tr-[50px] rounded-br-[50px] lg:rounded-tl-[calc(45*var(--u))] lg:rounded-tr-[calc(50*var(--u))] lg:rounded-br-[calc(50*var(--u))]",
-    line: "border-white/20",
   },
 ];
 
@@ -156,6 +155,20 @@ export default function About() {
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true },
         });
+
+        // …and drift on their own: slow wander, turn, "breathing" scale and glow.
+        // Separate tweens with uneven durations so the motion never visibly loops.
+        // (x / y / rotation / scale here; the scroll parallax above uses yPercent, so they add up.)
+        const drift = (sel: string, o: { x: number; y: number; rot: number; s: number; d: number }) => {
+          const loop = { repeat: -1, yoyo: true, ease: "sine.inOut" };
+          gsap.to(sel, { x: o.x, duration: o.d, ...loop });
+          gsap.to(sel, { y: o.y, duration: o.d * 1.37, ...loop });
+          gsap.to(sel, { rotation: o.rot, duration: o.d * 1.9, ...loop });
+          gsap.to(sel, { scale: o.s, duration: o.d * 0.83, ...loop });
+          gsap.fromTo(sel, { opacity: 0.24 }, { opacity: 0.42, duration: o.d * 1.13, ...loop });
+        };
+        drift(".about-haze-a", { x: 60, y: -40, rot: 18, s: 1.12, d: 7 });
+        drift(".about-haze-b", { x: -70, y: 45, rot: -22, s: 1.15, d: 8.5 });
       });
 
       // Card tilt toward the pointer (desktop mice only)
@@ -274,7 +287,7 @@ export default function About() {
                 className={`about-card lg:absolute lg:h-[calc(129*var(--u))] lg:w-[calc(377*var(--u))] ${card.pos}`}
               >
                 <div
-                  className={`about-card-tilt h-full border bg-glass px-7 py-6 text-left backdrop-blur-glass ${card.line} ${card.shape} ${card.pad} lg:pr-0 lg:pb-0`}
+                  className={`about-card-tilt h-full border bg-glass px-7 py-6 text-left backdrop-blur-glass border-glass-line ${card.shape} ${card.pad} lg:pr-0 lg:pb-0`}
                 >
                   <h3 className="text-[20px] leading-[26px] font-light text-black lg:text-[calc(20*var(--u))] lg:leading-[calc(26*var(--u))]">
                     {card.title}
