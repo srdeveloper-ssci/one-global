@@ -1,26 +1,276 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =====================================================================
+ * ONE GLOBAL — DESIGN TOKENS
+ * Source: full audit of Figma "Tech-Prizm" › Home (2401:11389),
+ * About (2867:1092), Contact (2913:1671). Figma has no styles/variables,
+ * so ~45 text colours and ~90 text styles were consolidated into the
+ * tokens below (near-duplicates merged). See /style-guide.
+ * ===================================================================== */
+
+@theme {
+  /* ---------- Colours: blues (dark → light) ---------- */
+  --color-navy: #001a45;          /* headings, footer text, arrow buttons */
+  --color-ink: #183c65;           /* outlines, button text (#183d67 merged) */
+  --color-slate: #314366;         /* CTA copy, borders, nav gradient end */
+  --color-body: #2c5380;          /* hero paragraph */
+  --color-body-muted: #466999;    /* section paragraphs */
+  --color-ocean: #1f6993;         /* button gradient end */
+  --color-brand-deep: #1b5e89;    /* gradient end, ribbon shadow blue */
+
+  /* ---------- Colours: cyans ---------- */
+  --color-brand: #3fbcdb;         /* primary cyan */
+  --color-brand-soft: #4fbad9;    /* Contact accents (#4db9d9 #4eb9d9 #4fbada #50bbda merged) */
+  --color-sky: #4dcbe7;           /* bands, bright accents */
+  --color-electric: #00a1fe;      /* links, focus rings, accent shadow */
+
+  /* ---------- Colours: light / glass ---------- */
+  --color-ice: #e0f9ff;           /* glows */
+  --color-mist: #eaf6fe;          /* pale panels */
+  --color-glass-border: #c9f4ff;  /* glass pill / card border */
+  --color-glass-edge: #6fc4d9;    /* stronger glass border (badges) */
+  --color-glass: rgb(255 255 255 / 0.06); /* Figma glass fill */
+  --color-glass-line: rgb(217 217 217 / 0.26); /* About feature-card hairline */
+
+  /* ---------- Colours: neutrals ---------- */
+  --color-text: #313131;          /* nav, default UI text */
+  --color-muted-strong: #464646;  /* card labels */
+  --color-muted: #686868;         /* captions (#646464 #595959 merged) */
+  --color-ink-black: #101318;     /* form input text */
+
+  /* ---------- Type scale (desktop size = Figma px, scales with --u, never below the min) ---------- */
+  --text-display-xl: max(44px, calc(90 * var(--u)));   /* CONTACT US, VISION & */
+  --text-display-xl--line-height: 1.12;
+  --text-display-lg: max(40px, calc(70 * var(--u)));   /* OUR STORY */
+  --text-display-lg--line-height: 1.2;
+  --text-display: max(36px, calc(60 * var(--u)));      /* LET'S TALK ABOUT POSSIBILITIES */
+  --text-display--line-height: 1.2;
+  --text-hero: max(30px, calc(55 * var(--u)));         /* hero headline */
+  --text-hero--line-height: 0.98;
+  --text-h2: max(28px, calc(50 * var(--u)));           /* section titles */
+  --text-h2--line-height: 1.2;
+  --text-h3: max(26px, calc(40 * var(--u)));
+  --text-h3--line-height: 1.2;
+  --text-h4: max(24px, calc(35 * var(--u)));
+  --text-h4--line-height: 1.2;
+  --text-band: max(18px, calc(25 * var(--u)));         /* marquee band text */
+  --text-band--line-height: 1;
+  --text-ghost-word: max(64px, calc(130 * var(--u)));       /* faint background words */
+  --text-ghost-word--line-height: 1;
+  --text-ghost-word--letter-spacing: 0.08em;
+
+  --text-lead: 20px;                                   /* large body / footer copy */
+  --text-lead--line-height: 1.4;
+  --text-copy: 18px;                                   /* main body (Arial 18/26) */
+  --text-copy--line-height: 1.444;
+  --text-copy-sm: 15px;
+  --text-copy-sm--line-height: 1.4;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.5;
+  --text-eyebrow: 17px;                                /* ABOUT US — wide tracking */
+  --text-eyebrow--line-height: 1.53;
+  --text-eyebrow--letter-spacing: 0.75em;
+  --text-label: 10px;                                  /* GAMING & ENTERTAINMENT */
+  --text-label--line-height: 2.6;
+  --text-label--letter-spacing: 0.17em;
+
+  /* ---------- Radii (25 Figma values → 8 steps) ---------- */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  --radius-xl: 25px;   /* image cards */
+  --radius-2xl: 30px;  /* large image tiles */
+  --radius-3xl: 40px;  /* buttons, panels */
+  --radius-pill: 85px; /* pills (Figma also 106, 268 → same look) */
+
+  /* ---------- Shadows ---------- */
+  --shadow-glow: 3px 4px 7.6px 0 #caecff;              /* brand cards */
+  --shadow-glow-soft: 0 4px 10px 0 #cfefff;
+  --shadow-float: 0 24.5px 32.7px -14.7px rgb(149 149 149 / 0.25); /* FAQ cards */
+  --shadow-accent: -5px 9px 15.4px 0 rgb(0 161 254 / 0.2);         /* Contact cards */
+
+  /* ---------- Blur ---------- */
+  --blur-glass: 12px;  /* Figma background blur 24 */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-display: var(--font-audiowide), system-ui, sans-serif;
+  --font-body: Arial, Helvetica, "Liberation Sans", sans-serif;
+  --font-jakarta: var(--font-jakarta), system-ui, sans-serif;
+  --font-dm: var(--font-dm-sans), system-ui, sans-serif;
+  --font-inter: var(--font-inter), system-ui, sans-serif;
+  --font-script: var(--font-beau-rivage), cursive;
+  --font-serif: var(--font-faustina), Georgia, serif;
+  --font-rustic: var(--font-moderustic), system-ui, sans-serif;
+  --font-geist: var(--font-geist-sans), system-ui, sans-serif;
+  --font-quote: var(--font-average), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * --u = one Figma px. Desktop designs are 1512 wide; on large screens layout
+ * measurements are `calc(N * var(--u))`, so they scale to fit both the
+ * viewport width and height.
+ */
+:root {
+  --u: min(calc(100vw / 1512), calc(100svh / 860));
+  --gutter: 16px;                /* mobile side padding */
+  --container-site-width: 1266;  /* desktop container, in Figma px */
+  --container-header-width: 1240; /* desktop header pill, in Figma px (Figma: 1266) */
+}
+
+/* Background on <html> only: a body background would paint over the
+   negative-z section backgrounds that sit beneath the 3D canvas. */
+html {
+  background: #ffffff;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* ---------- Gradients (from Figma) ---------- */
+@utility text-gradient-hero {
+  background-image: linear-gradient(109.32deg, #40bedd 3%, #1b5e89 104.96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-heading {
+  /* section titles, e.g. "DIMENSION" */
+  background-image: linear-gradient(113.35deg, #42c1e0 47.96%, #082f5f 136.74%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-accent {
+  /* highlighted word, e.g. "BRANDS.", "EXPERIENCES" (#29b2e0→#29507e merged) */
+  background-image: linear-gradient(90deg, #2bb3e0 0%, #2bb3e0 50%, #254f7e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-cta {
+  background-image: linear-gradient(106.23deg, #61c5e2 2.66%, #206c95 88.11%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-nav {
+  background-image: linear-gradient(223.56deg, #6fc4d9 32.56%, #314366 97.83%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-ghost {
+  background-image: linear-gradient(1.72deg, rgb(111 196 217 / 0.024) 27.86%, rgb(0 161 254 / 0.11) 75.5%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-highlight {
+  /* inline highlight in body copy, e.g. "across Delhi NCR" (About).
+     Figma: 177deg #33c9ff 36% → #005498 51% across the whole paragraph box; applied
+     per word here, so the stops are relaxed to keep the same cyan-to-blue read. */
+  background-image: linear-gradient(177.4deg, #33c9ff 40%, #1a7fc4 105%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gradient-button {
+  background-image: linear-gradient(150.2deg, #3fbcdb 30.16%, #1f6993 119.94%);
+}
+@utility bg-gradient-band {
+  /* "HOSPITALITY & PHILOSOPHY" marquee band */
+  background-image: linear-gradient(-80.54deg, #4e89b2 17.67%, #4dcbe7 58.16%);
+}
+@utility bg-gradient-card-fade {
+  /* white → pale blue fade under card captions */
+  background-image: linear-gradient(167.78deg, #ffffff 17.68%, #c7e9ff 278.11%);
+}
+
+/* ---------- Layout ---------- */
+/*
+ * Global page container. Desktop width = the Figma header pill (1266 of the
+ * 1512 frame, ~84%), so page content lines up with the header edges.
+ * Mobile/tablet: full width minus a 16 px gutter each side.
+ */
+@utility container-site {
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
+  @media (width >= 64rem) {
+    width: calc(var(--container-site-width) * var(--u));
+  }
+}
+/* Header pill: same as container-site on mobile, narrower on desktop. */
+@utility container-header {
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
+  @media (width >= 64rem) {
+    width: calc(var(--container-header-width) * var(--u));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Surfaces ---------- */
+@utility glass {
+  /* Figma "Blur_bottom": 6% white, background blur, hairline cyan border */
+  background-color: var(--color-glass);
+  border: 0.5px solid var(--color-glass-border);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+}
+
+/* Soft blue haze behind the hero (sits beneath the 3D canvas) */
+.hero-haze {
+  background:
+    radial-gradient(55% 45% at 96% 4%, rgb(64 190 221 / 0.32), transparent 70%),
+    radial-gradient(30% 40% at 88% 0%, rgb(27 94 137 / 0.12), transparent 70%),
+    radial-gradient(34% 42% at 0% 52%, rgb(120 200 235 / 0.3), transparent 72%),
+    linear-gradient(180deg, #f5fbfe 0%, #ffffff 85%);
+}
+
+/* "[ Rooted in Noida … ]" — gradient corner brackets (Figma lines #0d73b3 → #32c8fe).
+   The element itself must be positioned (relative/absolute) by utilities. */
+.bracket-tag::before,
+.bracket-tag::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.6em;
+  border: 1px solid;
+  border-image: linear-gradient(180deg, #0d73b3, #32c8fe) 1;
+}
+.bracket-tag::before {
+  left: 0;
+  border-right: 0;
+}
+.bracket-tag::after {
+  right: 0;
+  border-left: 0;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Elements revealed by GSAP intro animations start hidden (see <noscript> in layout) */
+.js-reveal {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
