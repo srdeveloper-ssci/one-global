@@ -31,13 +31,15 @@ All 3D is procedural/code-built — no Blender models yet.
 - Lenis must be driven via `useLenis()` inside `<ReactLenis>` (SmoothScroll.tsx) — reading the instance from a ref in the parent is null on first render and breaks wheel scrolling.
 
 ## Status
-- Done: Header (shared), Home hero (`src/components/dom/home/Hero.tsx`, `src/components/canvas/RibbonGlobe.tsx`), Home About (`About.tsx` + `canvas/FrostedOrb.tsx`: MeshTransmissionMaterial sphere with a mini ribbon globe inside; Figma y 900→1950). Next: Brands (y ≈1950).
-- WebGL check for image fallbacks: `useHasWebGL()` from `@/lib/webgl`. `ArrowButton disc="drop"` = KNOW MORE style (disc hangs under the pill).
+- Done: Header (shared), Home hero (`src/components/dom/home/Hero.tsx`, `src/components/canvas/RibbonGlobe.tsx`), Home About (`About.tsx` + `canvas/FrostedOrb.tsx`: MeshTransmissionMaterial sphere with a mini ribbon globe inside; Figma y 900→1950), Home Brands (`Brands.tsx`, Figma y 1950→2790; DOM-only floating/tilt cards, photos pre-cropped to the Figma card frame in `public/images/brands/`). Home Experiences (`Experiences.tsx`, Figma y 2790→3524; 5-slide carousel, main photo drawn by `canvas/SlideDistort.tsx` + `shaders/slideDistort.ts` with a liquid sweep between slides; Figma designs slide 01 only — slides 02–05 copy/photos are PLACEHOLDERS marked in `SLIDES`). Next: Philosophy marquee bands (y ≈3524). Brands' "glass brand icons" 3D is not built yet.
+- WebGL check for image fallbacks: `useHasWebGL()` from `@/lib/webgl`. `ArrowButton disc="drop"` = KNOW MORE style (disc hangs under the pill). `<GlassBadge>` (`@/components/ui/GlassBadge`) = round glass "EXPLORE OUR BRANDS" / "OUR BRANDS ↓" badge.
 - Don't nest `&::before` inside `@utility` in globals.css — it silently breaks the CSS build (Turbopack keeps serving the stale sheet). Use a plain class instead (see `.bracket-tag`).
 - Design tokens: `globals.css` (`@theme` colours/type/radii/shadows + `@utility` gradients, `glass`), fonts in `src/lib/fonts.ts` (core in layout; Inter + About fonts are per-page `.variable`). Showcase + audit notes at `/style-guide`. Use tokens (`text-navy`, `text-h2`, `rounded-xl`, `shadow-glow`, `<PillButton>`/`<ArrowButton>` from `@/components/ui/Button`) — not raw hex.
 - Page content goes in `container-site` (global container = header pill width, 1266u; `--container-site-width` / `--gutter` in globals.css).
 - Font-size tokens are `text-copy`/`text-copy-sm` (not `text-body`, which is a colour).
-- Copy questions open: "COMES PLAY" (another Figma frame says "COMES TO PLAY"), "Plan an Events".
+- WebGL pieces that load textures (`useTexture`) need their own `<Suspense>` inside `<Three>`, or they suspend every other 3D object in the shared canvas. Mutate shader uniforms via the material/mesh ref (React Compiler lint rejects mutating `useMemo` values).
+- Inside repeated cards, `[--k:1px] lg:[--k:var(--u)]` lets one set of Figma numbers size both mobile and desktop (see `Brands.tsx`).
+- Copy questions open: "EVERY BRANDS." (grammar), "COMES PLAY" (another Figma frame says "COMES TO PLAY"), "Plan an Events".
 
 ## Rules
 - Keep text in the DOM (SEO/accessibility); 3D is decoration and motion.

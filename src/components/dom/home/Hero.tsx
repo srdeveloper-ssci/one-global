@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
 import { ArrowButton } from "@/components/ui/Button";
+import { GlassBadge } from "@/components/ui/GlassBadge";
 import RibbonGlobe from "@/components/canvas/RibbonGlobe";
 
 /*
@@ -165,52 +166,11 @@ export default function Hero() {
         </div>
 
         {/* "Explore our brands" glass badge (127 × 126 at 1341, 238) */}
-        <a
+        <GlassBadge
           href="#brands"
-          className="hero-badge js-reveal group absolute top-[calc(238*var(--u))] left-[calc(1341*var(--u))] hidden h-[calc(126*var(--u))] w-[calc(127*var(--u))] lg:block"
-        >
-          <Image
-            src="/images/hero/badge-fill.png"
-            alt=""
-            width={111}
-            height={100}
-            className="absolute top-[calc(13*var(--u))] left-[calc(10*var(--u))] h-[calc(100*var(--u))] w-[calc(111*var(--u))] transition-transform duration-500 group-hover:scale-105"
-          />
-          {/* Frosted glass disc over the fill (Figma "Blur_bottom": blur 12, white 6%, #6fc4d9 border) */}
-          <span className="absolute inset-0 rounded-full border-[0.5px] border-[#6fc4d9] bg-white/[0.06] backdrop-blur-[calc(12*var(--u))]" />
-          <Image
-            src="/images/hero/badge-ring.svg"
-            alt=""
-            width={127}
-            height={126}
-            className="absolute inset-0 h-full w-full motion-safe:animate-[spin_24s_linear_infinite]"
-          />
-          {[
-            [75, 123],
-            [2, 41],
-            [113, 24],
-          ].map(([x, y]) => (
-            <Image
-              key={`${x}-${y}`}
-              src="/images/hero/badge-dot.svg"
-              alt=""
-              width={3}
-              height={3}
-              className="absolute h-[calc(3*var(--u))] w-[calc(3*var(--u))]"
-              style={{ left: `calc(${x} * var(--u))`, top: `calc(${y} * var(--u))` }}
-            />
-          ))}
-          <span className="absolute top-[calc(45*var(--u))] left-[calc(12*var(--u))] w-[calc(104*var(--u))] text-center font-dm text-[calc(14*var(--u))] leading-[1.172] font-semibold text-white">
-            EXPLORE OUR BRANDS
-          </span>
-          <Image
-            src="/images/hero/arrow-down.svg"
-            alt=""
-            width={18}
-            height={7}
-            className="absolute top-[calc(91*var(--u))] left-[calc(55*var(--u))] w-[calc(18*var(--u))] rotate-90 transition-transform duration-300 group-hover:translate-y-1"
-          />
-        </a>
+          label="EXPLORE OUR BRANDS"
+          className="hero-badge js-reveal absolute top-[calc(238*var(--u))] left-[calc(1341*var(--u))] hidden lg:block"
+        />
       </div>
 
     </section>
