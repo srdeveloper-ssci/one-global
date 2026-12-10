@@ -18,9 +18,11 @@ import GlassRibbons, { type GlassGlobe } from "@/components/canvas/GlassRibbons"
 
 /* Globe centres/radii measured from the Figma render (nodes 2662:1129 / 2662:1130) */
 const GLOBES: GlassGlobe[] = [
-  { x: -9, y: 182, r: 187, m: { x: -0.06, y: 0.03, r: 84 }, dir: 1, phase: 0 },
-  { x: 1521, y: 215, r: 186, m: { x: 1.07, y: 0.97, r: 92 }, dir: -1, phase: 2.4 },
-];
+  // left: small loops face right, toward the text
+  { x: -9, y: 182, r: 187, m: { x: -0.06, y: 0.03, r: 84 }, axis: [0.55, 0.45, 0.7], dir: 1, phase: 0 },
+  // right: small loops face left
+  { x: 1521, y: 215, r: 186, m: { x: 1.07, y: 0.97, r: 92 }, axis: [-0.55, 0.45, 0.7], dir: -1, phase: 2.4 },
+]
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
@@ -79,7 +81,7 @@ export default function Contact() {
       {webgl && (
         <Three>
           <Suspense fallback={null}>
-            <GlassRibbons anchor={frame} globes={GLOBES} />
+            <GlassRibbons anchor={frame} edge={root} globes={GLOBES} />
           </Suspense>
         </Three>
       )}
@@ -111,9 +113,9 @@ export default function Contact() {
             Contact One Global Hospitality for bookings, corporate events, partnerships,
             <br className="hidden lg:block" /> franchise enquiries and careers. Offices in Noida, Delhi NCR.
           </p>
-          {/* Contact Us (Figma 177 × 45 at 667, 5499; disc at the end) */}
+          {/* Contact Us (Figma 177 × 45 at 667, 5499; disc at the end; label inset 30, not the hero's 15) */}
           <div className="mt-10 lg:absolute lg:top-[calc(398*var(--u))] lg:left-[calc(667*var(--u))] lg:mt-0">
-            <ArrowButton href="/contact" size="design">
+            <ArrowButton href="/contact" size="design" className="pl-[30px]! lg:pl-[calc(30*var(--u))]!">
               Contact Us
             </ArrowButton>
           </div>

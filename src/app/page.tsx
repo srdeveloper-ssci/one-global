@@ -16,8 +16,6 @@ export default function Home() {
       <Philosophy />
       <Faq />
       <Contact />
-      {/* Placeholder so the scroll can continue — Footer goes here next */}
-      <div aria-hidden className="h-screen" />
     </>
   );
 }

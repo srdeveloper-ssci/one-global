@@ -3,6 +3,7 @@ import "./globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import CanvasRoot from "@/components/canvas/CanvasRoot";
 import Header from "@/components/dom/Header";
+import Footer from "@/components/dom/Footer";
 import { coreFontVariables } from "@/lib/fonts";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           {/* HTML content layer — no z-index on purpose, so section backgrounds can sit beneath the canvas */}
           <main className="relative">{children}</main>
+          <Footer />
         </SmoothScroll>
       </body>
     </html>
