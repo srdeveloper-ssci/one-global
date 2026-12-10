@@ -2,6 +2,7 @@ import Hero from "@/components/dom/home/Hero";
 import About from "@/components/dom/home/About";
 import Brands from "@/components/dom/home/Brands";
 import Experiences from "@/components/dom/home/Experiences";
+import Philosophy from "@/components/dom/home/Philosophy";
 
 export default function Home() {
   return (
@@ -10,7 +11,8 @@ export default function Home() {
       <About />
       <Brands />
       <Experiences />
-      {/* Placeholder so the scroll can continue — Philosophy marquee bands go here next */}
+      <Philosophy />
+      {/* Placeholder so the scroll can continue — FAQ goes here next */}
       <div aria-hidden className="h-screen" />
     </>
   );

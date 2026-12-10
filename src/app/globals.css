@@ -92,6 +92,14 @@
 
   /* ---------- Blur ---------- */
   --blur-glass: 12px;  /* Figma background blur 24 */
+
+  /* ---------- Animation ---------- */
+  --animate-marquee: marquee 32s linear infinite; /* track holds 2 copies → -50% loops seamlessly */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @theme inline {
@@ -145,6 +153,13 @@ html {
 @utility text-gradient-accent {
   /* highlighted word, e.g. "BRANDS.", "EXPERIENCES" (#29b2e0→#29507e merged) */
   background-image: linear-gradient(90deg, #2bb3e0 0%, #2bb3e0 50%, #254f7e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-sky {
+  /* "PEOPLE FEEL" (Philosophy title) */
+  background-image: linear-gradient(90deg, #4dcbe7 58.65%, #2b7181 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
