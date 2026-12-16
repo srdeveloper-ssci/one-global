@@ -17,6 +17,7 @@
   --color-body-muted: #466999;    /* section paragraphs */
   --color-ocean: #1f6993;         /* button gradient end */
   --color-brand-deep: #1b5e89;    /* gradient end, ribbon shadow blue */
+  --color-royal: #082f70;         /* About page: core-value titles, photo pills (#083379 merged) */
 
   /* ---------- Colours: cyans ---------- */
   --color-brand: #3fbcdb;         /* primary cyan */
@@ -37,6 +38,7 @@
   --color-muted-strong: #464646;  /* card labels */
   --color-muted: #686868;         /* captions (#646464 #595959 merged) */
   --color-ink-black: #101318;     /* form input text */
+  --color-faint: #cbcbcb;         /* About page: light lead word ("We") */
 
   /* ---------- Type scale (desktop size = Figma px, scales with --u, never below the min) ---------- */
   --text-display-xl: max(44px, calc(90 * var(--u)));   /* CONTACT US, VISION & */
@@ -192,6 +194,30 @@ html {
      Figma: 177deg #33c9ff 36% → #005498 51% across the whole paragraph box; applied
      per word here, so the stops are relaxed to keep the same cyan-to-blue read. */
   background-image: linear-gradient(177.4deg, #33c9ff 40%, #1a7fc4 105%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-brand {
+  /* About page: "OUR STORY", "CORE", "ONE GLOBAL HOSPITALITY", "Everyday entertainment…"
+     (#3fbcdb → #2f91b6 / #2b8aaf / #3093b8 merged) */
+  background-image: linear-gradient(95deg, #3fbcdb 0%, #2f91b6 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-aqua {
+  /* About page: "FOUNDER" */
+  background-image: linear-gradient(90deg, #4dcbe7 0%, #4e89b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-ghost-light {
+  /* ghost words on dark panels (About "Vision & Mission"): white instead of blue */
+  padding-block: 0.45em;
+  margin-block: -0.45em;
+  background-image: linear-gradient(6deg, rgb(111 196 217 / 0.024) 27.86%, rgb(255 255 255 / 0.11) 75.5%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

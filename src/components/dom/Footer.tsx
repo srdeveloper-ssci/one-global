@@ -138,16 +138,6 @@ export default function Footer() {
               at + 0.42,
             );
         });
-        // Background ribbons drift slowly
-        gsap.to(".ft-bg", {
-          xPercent: -6,
-          yPercent: 3,
-          scale: 1.12,
-          duration: 9,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
       });
     },
     { scope: root },
@@ -161,7 +151,7 @@ export default function Footer() {
       ref={root}
       className="relative overflow-hidden lg:h-[calc(534*var(--u))]"
     >
-      {/* Animated silk ribbons over the panel (WebGL, drawn between the panel and the content) */}
+      {/* The panel's ribbon artwork, slowly rippling (WebGL; replaces the <Image> below) */}
       {webgl && (
         <Three>
           <Suspense fallback={null}>
@@ -181,7 +171,7 @@ export default function Footer() {
           alt=""
           fill
           sizes="100vw"
-          className="ft-bg object-cover opacity-[0.32]"
+          className={`object-cover opacity-[0.32] ${webgl ? "invisible" : ""}`}
         />
       </div>
 
