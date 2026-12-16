@@ -16,12 +16,14 @@ import GlassRibbons, { type GlassGlobe } from "@/components/canvas/GlassRibbons"
  * 3D by GlassRibbons. Without WebGL the section simply shows no globes (decoration only).
  */
 
-/* Globe centres/radii measured from the Figma render (nodes 2662:1129 / 2662:1130) */
+/* Globe centres/radii measured from the Figma render (nodes 2662:1129 / 2662:1130).
+   Mobile (m) keeps both globes inside the section: the 3D is not clipped, so they would spill
+   over the FAQ above / the footer below. */
 const GLOBES: GlassGlobe[] = [
   // left: small loops face right, toward the text
-  { x: -9, y: 182, r: 187, m: { x: -0.06, y: 0.03, r: 84 }, axis: [0.55, 0.45, 0.7], dir: 1, phase: 0 },
+  { x: -9, y: 182, r: 187, m: { x: -0.06, y: 0.15, r: 84 }, axis: [0.55, 0.45, 0.7], dir: 1, phase: 0 },
   // right: small loops face left
-  { x: 1521, y: 215, r: 186, m: { x: 1.07, y: 0.97, r: 92 }, axis: [-0.55, 0.45, 0.7], dir: -1, phase: 2.4 },
+  { x: 1521, y: 215, r: 186, m: { x: 1.07, y: 0.84, r: 88 }, axis: [-0.55, 0.45, 0.7], dir: -1, phase: 2.4 },
 ]
 
 export default function Contact() {

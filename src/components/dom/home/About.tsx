@@ -116,13 +116,19 @@ export default function About() {
         // Glass cards slide in from their sides, then drift with scroll (parallax)
         gsap.utils.toArray<HTMLElement>(".about-card").forEach((card) => {
           const left = card.dataset.side === "left";
-          gsap.from(card, {
-            autoAlpha: 0,
-            x: left ? -90 : 90,
-            duration: 1.3,
-            ease: "power3.out",
-            scrollTrigger: enter(".about-orb-zone", "top 75%"),
-          });
+          // fromTo, not from: the scrubbed y tween below also writes this element's transform, and
+          // a from() then recorded its end x as ±90 — the cards stayed shoved half off-screen
+          gsap.fromTo(
+            card,
+            { autoAlpha: 0, x: left ? -90 : 90 },
+            {
+              autoAlpha: 1,
+              x: 0,
+              duration: 1.3,
+              ease: "power3.out",
+              scrollTrigger: enter(".about-orb-zone", "top 75%"),
+            },
+          );
           gsap.fromTo(
             card,
             { y: left ? 50 : -30 },
@@ -167,8 +173,16 @@ export default function About() {
           gsap.to(sel, { scale: o.s, duration: o.d * 0.83, ...loop });
           gsap.fromTo(sel, { opacity: 0.24 }, { opacity: 0.42, duration: o.d * 1.13, ...loop });
         };
-        drift(".about-haze-a", { x: 60, y: -40, rot: 18, s: 1.12, d: 7 });
-        drift(".about-haze-b", { x: -70, y: 45, rot: -22, s: 1.15, d: 8.5 });
+        // Desktop: the full five-tween wander. Phones: one combined tween per blob (each running
+        // tween restyles its element every frame, which adds up on a phone's main thread)
+        if (window.matchMedia("(min-width: 1024px)").matches) {
+          drift(".about-haze-a", { x: 60, y: -40, rot: 18, s: 1.12, d: 7 });
+          drift(".about-haze-b", { x: -70, y: 45, rot: -22, s: 1.15, d: 8.5 });
+        } else {
+          const loop = { repeat: -1, yoyo: true, ease: "sine.inOut" };
+          gsap.to(".about-haze-a", { x: 30, y: -20, rotation: 12, duration: 8, ...loop });
+          gsap.to(".about-haze-b", { x: -35, y: 25, rotation: -14, duration: 9, ...loop });
+        }
       });
 
       // Card tilt toward the pointer (desktop mice only)
@@ -201,7 +215,7 @@ export default function About() {
       ref={root}
       id="about"
       aria-labelledby="about-title"
-      className={`${homeAboutFontVariables} relative overflow-hidden py-20 lg:h-[calc(1050*var(--u))] lg:p-0`}
+      className={`${homeAboutFontVariables} relative overflow-hidden pt-20 pb-12 lg:h-[calc(1050*var(--u))] lg:p-0`}
     >
       {/* Soft blue haze blobs (Figma "Photoroom" images, 32% opacity) — beneath the 3D canvas */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20">

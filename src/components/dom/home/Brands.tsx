@@ -132,7 +132,8 @@ export default function Brands() {
           });
 
           // …each drifting at its own scroll depth (further right = deeper)…
-          const d = Number(card.dataset.depth);
+          // (phones: a third of the depth — the cards stack there, and full depth opened big gaps)
+          const d = Number(card.dataset.depth) * (window.matchMedia("(min-width: 1024px)").matches ? 1 : 0.35);
           gsap.fromTo(
             card,
             { y: d },
@@ -195,7 +196,7 @@ export default function Brands() {
       ref={root}
       id="brands"
       aria-labelledby="brands-title"
-      className="relative overflow-hidden py-20 lg:h-[calc(840*var(--u))] lg:p-0"
+      className="relative overflow-hidden pt-16 pb-12 lg:h-[calc(840*var(--u))] lg:p-0"
     >
       {/* Soft blue haze blob (Figma "Photoroom 4": 203 × 195 at 27, 2501; 32% opacity, blur 6.75) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20">

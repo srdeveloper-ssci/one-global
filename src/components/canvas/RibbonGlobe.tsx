@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
+import { useLowPower } from "@/lib/webgl";
 
 /**
  * The hero "ribbon globe" — a procedural recreation of the Figma globe image:
@@ -156,7 +157,9 @@ export function setReveal(r: Ribbon, amount: number) {
 const easeInOut = (x: number) => x * x * (3 - 2 * x);
 
 export default function RibbonGlobe({ anchor }: { anchor: React.RefObject<HTMLElement | null> }) {
-  const main = useMemo(() => createRibbon(MAIN), []);
+  // Phones: ~40% of the vertices (the spiral is re-shaped + re-lit on the CPU on every scroll frame)
+  const lowPower = useLowPower();
+  const main = useMemo(() => createRibbon(lowPower ? { ...MAIN, segments: 420, widthSegs: 4 } : MAIN), [lowPower]);
   // Clips the globe at the bottom edge of its <section> (hidden under the white fade there)
   const clipPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6));
   const frontMat = useRef<THREE.Material>(null);
@@ -167,7 +170,7 @@ export default function RibbonGlobe({ anchor }: { anchor: React.RefObject<HTMLEl
       if (m) m.clippingPlanes = [clipPlane.current];
     }
   }, []);
-  const arc = useMemo(() => createRibbon(ARC), []);
+  const arc = useMemo(() => createRibbon(lowPower ? { ...ARC, segments: 100 } : ARC), [lowPower]);
 
   const root = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
@@ -176,6 +179,9 @@ export default function RibbonGlobe({ anchor }: { anchor: React.RefObject<HTMLEl
   // Intro animation state (driven by GSAP, read every frame)
   const intro = useRef({ reveal: 0, spin: -2.4, scale: 0.82 });
   const lastU = useRef(-1);
+  useEffect(() => {
+    lastU.current = -1; // new geometry → re-apply the current unwind
+  }, [main]);
 
   useEffect(
     () => () => {

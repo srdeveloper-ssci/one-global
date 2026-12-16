@@ -217,7 +217,7 @@ export default function Experiences() {
       ref={root}
       id="experiences"
       aria-labelledby="experiences-title"
-      className="relative overflow-hidden py-20 [--k:1px] lg:h-[calc(734*var(--u))] lg:p-0 lg:[--k:var(--u)]"
+      className="relative overflow-hidden pt-12 pb-20 [--k:1px] lg:h-[calc(734*var(--u))] lg:p-0 lg:[--k:var(--u)]"
     >
       {/* Background (beneath the 3D canvas): white → ice-blue panel from Figma y 2831, soft glows, frosted layer from y 2881.
           Glows are placed where Figma's render shows them (their node coords sit ~148 / 76 px lower). */}
@@ -237,7 +237,8 @@ export default function Experiences() {
           height={274}
           className="exp-glow-b absolute right-[-160px] bottom-[-100px] w-[320px] max-w-none lg:top-[calc(498*var(--u))] lg:right-auto lg:bottom-auto lg:left-[calc(1289*var(--u))] lg:h-[calc(274*var(--u))] lg:w-[calc(455*var(--u))]"
         />
-        <div className="absolute inset-x-0 top-[91px] bottom-0 bg-white/[0.06] backdrop-blur-[12px] lg:top-[calc(91*var(--u))]" />
+        {/* (frosted layer desktop-only: the glows under it move, so a phone would re-blur the whole section every frame) */}
+        <div className="absolute inset-x-0 top-[91px] bottom-0 bg-white/[0.06] lg:top-[calc(91*var(--u))] lg:backdrop-blur-[12px]" />
       </div>
 
       {/* WebGL photo → rendered in the shared canvas (own Suspense: textures load lazily) */}
@@ -266,8 +267,8 @@ export default function Experiences() {
           OUR EXPERIENCES
         </p>
 
-        {/* OUR EXPERIENCE — Arial 17 / 26, tracking 12.75 */}
-        <p className="exp-eyebrow relative font-body text-eyebrow text-black lg:absolute lg:top-[calc(37*var(--u))] lg:left-[calc(988*var(--u))] lg:text-[calc(17*var(--u))] lg:leading-[calc(26*var(--u))]">
+        {/* OUR EXPERIENCE — Arial 17 / 26, tracking 12.75 (tighter on small phones, where it wrapped) */}
+        <p className="exp-eyebrow relative font-body text-eyebrow whitespace-nowrap text-black max-sm:tracking-[0.6em] lg:absolute lg:top-[calc(37*var(--u))] lg:left-[calc(988*var(--u))] lg:text-[calc(17*var(--u))] lg:leading-[calc(26*var(--u))]">
           OUR EXPERIENCE
         </p>
 

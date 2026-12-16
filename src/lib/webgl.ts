@@ -16,3 +16,18 @@ const noopSubscribe = () => () => {};
 export function useHasWebGL() {
   return useSyncExternalStore(noopSubscribe, hasWebGL, () => true);
 }
+
+let lowPower: boolean | undefined;
+/** Phones / tablets (touch-first or narrow screens): these get a lighter 3D scene. Fixed per page load. */
+export function isLowPowerDevice() {
+  if (typeof window === "undefined") return false;
+  if (lowPower === undefined) {
+    lowPower = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+  }
+  return lowPower;
+}
+
+/** Hook form of isLowPowerDevice (false during SSR). */
+export function useLowPower() {
+  return useSyncExternalStore(noopSubscribe, isLowPowerDevice, () => false);
+}
