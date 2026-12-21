@@ -278,19 +278,22 @@ export default function About() {
           <div
             ref={anchor}
             aria-hidden
+            data-morph="orb"
             className="relative aspect-[406/385] w-[78vw] max-w-[380px] lg:absolute lg:top-[calc(387*var(--u))] lg:left-[calc(526*var(--u))] lg:w-[calc(406*var(--u))] lg:max-w-none"
           >
             {!webgl && (
-              <Image
-                src="/images/about/orb.png"
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 30vw, 80vw"
-                className="object-contain"
-              />
+              <>
+                <Image
+                  src="/images/about/orb.png"
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 30vw, 80vw"
+                  className="object-contain"
+                />
+                {/* Hairline glass rim (Figma: 0.5px #6fc4d9 over a 6% white disc); the 3D orb draws its own */}
+                <span className="absolute inset-0 rounded-full border-[0.5px] border-glass-edge bg-glass" />
+              </>
             )}
-            {/* Hairline glass rim (Figma: 0.5px #6fc4d9 over a 6% white disc) */}
-            <span className="absolute inset-0 rounded-full border-[0.5px] border-glass-edge bg-glass" />
           </div>
 
           <ul className="relative -mt-10 grid w-full max-w-[420px] gap-4 lg:static lg:mt-0 lg:block lg:max-w-none">

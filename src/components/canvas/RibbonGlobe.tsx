@@ -39,7 +39,7 @@ export const MAIN: RibbonConfig = {
   taper: 0.09,
 };
 
-const ARC: RibbonConfig = {
+export const ARC: RibbonConfig = {
   turns: 0.06,
   phi0: 0.14 * Math.PI,
   phi1: 0.9 * Math.PI,

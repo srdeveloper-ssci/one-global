@@ -1,19 +1,18 @@
 "use client";
 
-import { Suspense, useId, useRef, useState } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Flip, gsap, useGSAP } from "@/lib/gsap";
 import { inter } from "@/lib/fonts";
-import { useHasWebGL } from "@/lib/webgl";
-import { Three } from "@/components/canvas/tunnel";
 import { MaskedWords } from "@/components/ui/MaskedWords";
-import FloatingGlass, { type GlassPiece } from "@/components/canvas/FloatingGlass";
 
 /*
  * Home FAQ — Figma frame "OneGH", y 4501 → 5101 (desktop coords below are Figma y − 4501).
  * The card list is in normal flow (padding = Figma offsets), so the section grows when a
  * longer answer opens instead of clipping.
- * Two columns of accordion cards (558 wide, 30 gap, Figma x 185 / 773, y 4672); one card
- * open at a time. Mobile: one column.
+ * Layout redesigned (not Figma): a bento grid of the 5 question tiles in 3 columns (Figma x 185,
+ * 1146 wide, y 4672). The open tile spans two columns and shows its answer; the others are packed
+ * round it, and one is always open on desktop. Tiles are frosted white so the ribbon weaving
+ * behind them shows through. Mobile: a one-column accordion.
  *
  * Deviations from Figma (see /style-guide audit):
  * - Template colours (#1b1139 / #363049 / #35332f / green icon) → navy / body-muted / sky.
@@ -50,74 +49,58 @@ const FAQS = [
   },
 ];
 
-/* Figma columns: left = cards 1 + 4, right = cards 2, 3, 5 */
-const COLUMNS = [
-  [0, 3],
-  [1, 2, 4],
-];
-
-/* Floating glass, Figma px in the 1512 frame / 600 section height */
-const GLASS: GlassPiece[] = [
-  { shape: "torus", x: 96, y: 150, size: 92, depth: 60 },
-  { shape: "gem", x: 1420, y: 300, size: 74, depth: 110 },
-  { shape: "capsule", x: 1090, y: 70, size: 54, depth: 40, desktopOnly: true },
-];
-
 const k = (n: number) => `calc(${n} * var(--k))`;
 
-function Card({ index, open, onToggle }: { index: number; open: boolean; onToggle: () => void }) {
+const DESKTOP = "(min-width: 1024px)";
+
+function Tile({ index, open, onToggle }: { index: number; open: boolean; onToggle: () => void }) {
   const id = useId();
   const { q, a } = FAQS[index];
+  const num = String(index + 1).padStart(2, "0");
   return (
-    <div className="faq-card">
-      <div
-        className={`rounded-[calc(4.9*var(--k))] bg-white shadow-float transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 ${open ? "shadow-[0_24.5px_40px_-14px_rgb(0_161_254/0.22)]" : ""}`}
-      >
-        <h3>
-          <button
-            type="button"
-            id={`${id}-q`}
-            aria-expanded={open}
-            aria-controls={`${id}-a`}
-            onClick={onToggle}
-            className="group flex w-full items-center text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric"
-            style={{ minHeight: k(100), padding: `${k(26)} ${k(28)} ${k(26)} ${k(37)}` }}
-          >
-            {/* + / − (Figma 18 × 18, 3px bars; open = 22px bar) */}
-            <span aria-hidden className="relative shrink-0" style={{ width: k(22), height: k(18) }}>
-              <span
-                className={`absolute top-1/2 left-1/2 h-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500 ${open ? "bg-sky" : "bg-navy/80"}`}
-                style={{ width: open ? k(22) : k(18) }}
-              />
-              <span
-                className={`absolute top-1/2 left-1/2 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-navy/80 transition-transform duration-500 ${open ? "scale-y-0 rotate-90" : "group-hover:rotate-90"}`}
-                style={{ height: k(18) }}
-              />
-            </span>
-            {/* Question — Inter SemiBold 18 / 1.3 */}
-            <span
-              className="font-inter leading-[1.3] font-semibold text-navy/90"
-              style={{ marginLeft: k(33), fontSize: `max(16px, ${k(18)})` }}
-            >
-              {q}
-            </span>
-          </button>
-        </h3>
-        {/* Answer — Inter 12 / 1.507; height animates via the 0fr → 1fr grid trick */}
-        <div
-          id={`${id}-a`}
-          role="region"
-          aria-labelledby={`${id}-q`}
-          className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+    <div
+      data-flip-id={`faq-${index}`}
+      className={`faq-card flex flex-col rounded-[calc(20*var(--k))] bg-white/85 ring-1 transition-shadow duration-500 lg:min-h-[calc(240*var(--k))] ${open ? "shadow-[0_30px_60px_-30px_rgb(0_26_69/0.35)] ring-electric/20 lg:col-span-2" : "shadow-float ring-navy/6"}`}
+    >
+      <h3 className={open ? "" : "lg:flex lg:flex-1"}>
+        <button
+          type="button"
+          id={`${id}-q`}
+          aria-expanded={open}
+          aria-controls={`${id}-a`}
+          onClick={onToggle}
+          className={`group flex w-full flex-col gap-[calc(10*var(--k))] text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric ${open ? "" : "lg:justify-between"}`}
+          style={{ padding: open ? `${k(28)} ${k(32)} ${k(12)}` : k(28) }}
         >
-          <div className="overflow-hidden" inert={!open}>
-            <p
-              className={`font-inter leading-[1.507] tracking-[0.1px] text-body-muted transition-opacity duration-500 ${open ? "opacity-100 delay-150" : "opacity-0"}`}
-              style={{ padding: `0 ${k(19)} ${k(27)} ${k(92)}`, fontSize: `max(13px, ${k(12)})` }}
-            >
-              {a}
-            </p>
-          </div>
+          <span className={`font-inter font-semibold ${open ? "text-electric" : "text-body-muted"}`} style={{ fontSize: `max(13px, ${k(14)})` }}>
+            {num}
+          </span>
+          <span
+            className={
+              open
+                ? "font-jakarta leading-[1.3] font-extrabold text-navy"
+                : "font-inter leading-[1.35] font-semibold text-navy/90 transition-colors group-hover:text-electric"
+            }
+            style={{ fontSize: open ? `max(19px, ${k(26)})` : `max(16px, ${k(21)})` }}
+          >
+            {q}
+          </span>
+        </button>
+      </h3>
+      {/* Answer: phones animate its height (0fr → 1fr); on desktop the tiles' Flip does that */}
+      <div
+        id={`${id}-a`}
+        role="region"
+        aria-labelledby={`${id}-q`}
+        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="overflow-hidden" inert={!open}>
+          <p
+            className={`font-inter leading-[1.6] text-body-muted transition-opacity duration-500 ${open ? "opacity-100 delay-200" : "opacity-0"}`}
+            style={{ padding: `0 ${k(32)} ${k(28)}`, fontSize: `max(14px, ${k(16)})` }}
+          >
+            {a}
+          </p>
         </div>
       </div>
     </div>
@@ -126,9 +109,25 @@ function Card({ index, open, onToggle }: { index: number; open: boolean; onToggl
 
 export default function Faq() {
   const root = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const webgl = useHasWebGL();
   const [open, setOpen] = useState<number | null>(0);
+  const flipState = useRef<Flip.FlipState | null>(null);
+
+  // Desktop: one tile always stays open (closing it would leave a hole in the grid) and the tiles
+  // glide to their new places. Phones: a plain accordion.
+  const toggle = (i: number) => {
+    const desktop = window.matchMedia(DESKTOP).matches;
+    if (desktop && open === i) return;
+    const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (desktop && motion && root.current) flipState.current = Flip.getState(root.current.querySelectorAll(".faq-card"));
+    setOpen(open === i ? null : i);
+  };
+
+  useLayoutEffect(() => {
+    const st = flipState.current;
+    if (!st) return;
+    flipState.current = null;
+    Flip.from(st, { duration: 0.7, ease: "power3.inOut", nested: true });
+  }, [open]);
 
   useGSAP(
     () => {
@@ -168,17 +167,8 @@ export default function Faq() {
       aria-labelledby="faq-title"
       className={`${inter.variable} relative overflow-hidden py-20 [--k:1px] lg:p-0 lg:[--k:var(--u)]`}
     >
-      {webgl && (
-        <Three>
-          <Suspense fallback={null}>
-            <FloatingGlass anchor={frame} pieces={GLASS} frameH={600} />
-          </Suspense>
-        </Three>
-      )}
-
       {/* Design-frame container: 1512 Figma px wide on desktop */}
       <div
-        ref={frame}
         className="relative mx-auto flex w-full flex-col px-(--gutter) lg:block lg:w-[calc(1512*var(--u))] lg:px-0 lg:pt-[calc(171*var(--u))] lg:pb-[calc(69*var(--u))]"
       >
         {/* Ghost word "FAQ" — Plus Jakarta Sans 700, 130 / 67 */}
@@ -196,14 +186,15 @@ export default function Faq() {
           <MaskedWords words={["Frequently", "Asked", "Questions"].map((word) => ({ word }))} wordClass="faq-word" />
         </h2>
 
-        {/* Cards (Figma 185 / 773, y 4672) */}
-        <div className="faq-list mt-10 flex flex-col gap-[16px] lg:mt-0 lg:ml-[calc(185*var(--u))] lg:grid lg:w-[calc(1146*var(--u))] lg:grid-cols-2 lg:items-start lg:gap-[calc(30*var(--u))]">
-          {COLUMNS.map((col) => (
-            <div key={col.join()} className="flex flex-col gap-[16px] lg:gap-[calc(30*var(--u))]">
-              {col.map((i) => (
-                <Card key={i} index={i} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
-              ))}
-            </div>
+        {/* Bento grid (Figma x 185, 1146 wide, y 4672): the open tile spans two columns and
+            grid-flow-dense packs the other four round it, so all six cells stay full. The ribbon
+            (RibbonMorph stop 5, anchored on data-morph=faq) weaves behind it. */}
+        <div
+          data-morph="faq"
+          className="faq-list mt-10 flex flex-col gap-[16px] lg:mt-0 lg:ml-[calc(185*var(--u))] lg:grid lg:w-[calc(1146*var(--u))] lg:grid-flow-row-dense lg:grid-cols-3 lg:gap-[calc(24*var(--u))]"
+        >
+          {FAQS.map((_, i) => (
+            <Tile key={i} index={i} open={open === i} onToggle={() => toggle(i)} />
           ))}
         </div>
       </div>

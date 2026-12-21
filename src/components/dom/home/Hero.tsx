@@ -7,13 +7,14 @@ import { useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
 import { ArrowButton } from "@/components/ui/Button";
 import { GlassBadge } from "@/components/ui/GlassBadge";
-import RibbonGlobe from "@/components/canvas/RibbonGlobe";
+import RibbonMorph from "@/components/canvas/RibbonMorph";
 
 /*
  * Home hero — Figma frame "OneGH" (1512 wide), y 0 → 900.
  * Desktop (lg+): elements are placed at their Figma coordinates, scaled by --u.
  * Mobile: the same elements stack in normal flow.
- * The globe is 3D (RibbonGlobe); the <div ref={anchor}> only marks where it goes.
+ * The globe is 3D (RibbonMorph: it re-forms into a new shape for every home section);
+ * the <div ref={anchor} data-morph="globe"> only marks where it starts.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -24,6 +25,14 @@ export default function Hero() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
+      // The globe starts unwinding as soon as the page scrolls: fade the white blur over its
+      // bottom edge so the ribbon peeling out of it isn't cut off
+      gsap.to(".hero-blur", {
+        autoAlpha: 0,
+        ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top top", end: "+=240", scrub: true },
+      });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: "power4.out" }, delay: 0.35 });
@@ -86,14 +95,14 @@ export default function Hero() {
       {/* 3D globe → rendered in the shared canvas */}
       {webgl && (
         <Three>
-          <RibbonGlobe anchor={anchor} />
+          <RibbonMorph />
         </Three>
       )}
 
       {/* Bottom white blur that fades the globe out (Figma: white, blur 13.6, y 766) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-[-2%] bottom-0 h-24 bg-white blur-[14px] lg:top-[calc(766*var(--u))] lg:bottom-auto lg:h-[calc(341*var(--u))] lg:blur-[calc(13.6*var(--u))]"
+        className="hero-blur pointer-events-none absolute inset-x-[-2%] bottom-0 h-24 bg-white blur-[14px] lg:top-[calc(766*var(--u))] lg:bottom-auto lg:h-[calc(341*var(--u))] lg:blur-[calc(13.6*var(--u))]"
       />
 
       {/* Design-frame container: 1512 Figma px wide on desktop */}
@@ -134,6 +143,7 @@ export default function Hero() {
           <div
             ref={anchor}
             aria-hidden
+            data-morph="globe"
             className="relative mx-auto my-4 aspect-square w-[86vw] max-w-[460px] lg:absolute lg:top-[calc(280*var(--u))] lg:left-[calc(420*var(--u))] lg:m-0 lg:w-[calc(660*var(--u))] lg:max-w-none"
           >
             {!webgl && (

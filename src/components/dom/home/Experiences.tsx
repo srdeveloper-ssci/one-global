@@ -378,6 +378,7 @@ export default function Experiences() {
             {/* Main photo anchor — 394 × 215, radius 18 (WebGL plane drawn here) */}
             <div
               ref={anchor}
+              data-slide-anchor
               className="relative aspect-[394/215] w-full lg:absolute lg:top-[calc(235*var(--u))] lg:left-[calc(850*var(--u))] lg:w-[calc(394*var(--u))]"
             >
               <div className={`exp-main-img absolute inset-0 overflow-hidden rounded-[18px] lg:rounded-[calc(18*var(--u))] ${glReady ? "opacity-0" : ""}`}>

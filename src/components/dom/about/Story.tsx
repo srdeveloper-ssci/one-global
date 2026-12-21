@@ -36,7 +36,13 @@ export default function AboutStory() {
         gsap.from(".as-note-text > *", { autoAlpha: 0, x: -20, duration: 0.9, stagger: 0.12, delay: 0.2, ease: "power3.out", scrollTrigger: enter(".as-note", "top 90%") });
 
         // Photos: big one rises in, small one swings in from below-right; pills pop after
-        gsap.from(".as-photo-a", { autoAlpha: 0, y: 80, rotate: -4, duration: 1.4, ease: "power3.out", scrollTrigger: enter(".as-photos") });
+        // fromTo, not from: .as-photo-a also has a scrubbed drift below, and a from() left it stuck
+        // tilted and 80px low — on top of the CONTACT US button
+        gsap.fromTo(
+          ".as-photo-a",
+          { autoAlpha: 0, y: 80, rotate: -4 },
+          { autoAlpha: 1, y: 0, rotate: 0, duration: 1.4, ease: "power3.out", scrollTrigger: enter(".as-photos") },
+        );
         gsap.from(".as-photo-b", { autoAlpha: 0, y: 120, x: 40, rotate: 8, duration: 1.4, delay: 0.25, ease: "power3.out", scrollTrigger: enter(".as-photos") });
         gsap.from(".as-pill", { autoAlpha: 0, scale: 0.5, duration: 0.8, stagger: 0.2, delay: 0.9, ease: "back.out(2)", scrollTrigger: enter(".as-photos") });
         gsap.from(".as-cta", { autoAlpha: 0, y: 24, duration: 1, delay: 0.6, ease: "power3.out", scrollTrigger: enter(".as-photos") });

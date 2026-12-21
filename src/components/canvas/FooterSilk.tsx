@@ -8,8 +8,8 @@ import * as THREE from "three";
 /**
  * Footer background animation: the Figma ribbon artwork itself (footer/bg.webp at the
  * Figma 32% opacity), drawn on a shader plane positioned from the DOM panel anchor
- * (like SlideDistort), with a slow, low-amplitude wave rippling through it so the
- * ribbons gently breathe. At rest it is the Figma panel; nothing extra is drawn.
+ * (like SlideDistort): the artwork drifts slowly, waves travel along the ribbons and a soft
+ * light band sweeps across, so the panel visibly (but calmly) moves. At rest it is the Figma panel; nothing extra is drawn.
  * The ribbons also bow slightly around the pointer. Reduced motion: frozen.
  */
 
@@ -34,21 +34,25 @@ const fragment = /* glsl */ `
     vec2 p = vUv;
     float t = uTime;
 
-    // object-cover, zoomed 3% so the wave never samples past the image edge
+    // object-cover, zoomed 10% so the motion below never samples past the image edge
     vec2 s = uAspect > uImgAspect ? vec2(1.0, uImgAspect / uAspect) : vec2(uAspect / uImgAspect, 1.0);
-    vec2 uv = (p - 0.5) * s / 1.03 + 0.5;
+    vec2 uv = (p - 0.5) * s / 1.1 + 0.5;
 
-    // slow waves travelling along the ribbons (upper-left -> lower-right)
-    uv.y += 0.009 * sin(p.x * 3.2 - t * 0.22 + p.y * 1.5)
-          + 0.004 * sin(p.x * 7.0 - t * 0.15);
-    uv.x += 0.005 * sin(p.y * 4.0 + t * 0.18);
+    // slow drift of the whole artwork, plus waves travelling along the ribbons
+    // (upper-left -> lower-right). Max offset ~0.04 stays inside the 10% zoom margin.
+    uv += vec2(0.018 * sin(t * 0.11), 0.01 * sin(t * 0.09 + 1.3));
+    uv.y += 0.02 * sin(p.x * 2.4 - t * 0.5 + p.y * 1.3)
+          + 0.007 * sin(p.x * 6.0 - t * 0.37);
+    uv.x += 0.012 * sin(p.y * 3.0 + t * 0.31);
 
     // gentle bow around the pointer
     vec2 m = (p - uPointer) * vec2(uAspect, 1.0);
     uv.y += 0.012 * exp(-dot(m, m) * 6.0);
 
     vec3 col = texture2D(uMap, clamp(uv, 0.0, 1.0)).rgb;
-    gl_FragColor = vec4(col, 0.32 * uOpacity);
+    // a soft light band sweeping along the ribbons, so the motion reads even where they are faint
+    float sheen = smoothstep(0.75, 1.0, sin(dot(p * vec2(uAspect, 1.0), vec2(1.1, -0.9)) * 2.2 - t * 0.45));
+    gl_FragColor = vec4(col + sheen * 0.12, (0.32 + sheen * 0.06) * uOpacity);
   }
 `;
 

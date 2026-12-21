@@ -66,8 +66,6 @@ const SOCIALS = [
   },
 ];
 
-const WORDMARK = "ONE GLOBAL HOSPITALITY".split("");
-
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -94,49 +92,6 @@ export default function Footer() {
           delay: 0.5,
           ease: "back.out(2)",
           scrollTrigger: trigger,
-        });
-        // Wordmark: letters drop in one by one from the footer's top edge, spinning a little,
-        // bounce to rest, flash cyan on impact and settle back to the hairline outline.
-        // Replays when the footer is scrolled away (upwards) and revealed again.
-        const letters = gsap.utils.toArray<HTMLElement>(".ft-letter");
-        const drop = gsap.timeline({
-          scrollTrigger: {
-            // starts once the wordmark row itself is on screen, so no letter falls unseen
-            trigger: ".ft-word",
-            start: "top 97%",
-            toggleActions: "play none none reset",
-          },
-        });
-        letters.forEach((l, i) => {
-          const at = i * 0.07;
-          drop
-            .from(
-              l,
-              {
-                yPercent: -280,
-                rotation: gsap.utils.random(-28, 28),
-                duration: 1.15,
-                ease: "bounce.out",
-              },
-              at,
-            )
-            .from(l, { autoAlpha: 0, duration: 0.15 }, at)
-            // first bounce.out impact lands ~36% into the drop
-            .fromTo(
-              l,
-              {
-                color: "rgb(77 203 231 / 0.6)",
-                webkitTextStroke: "1px rgb(43 113 129 / 0.5)",
-              },
-              {
-                color: "rgb(77 203 231 / 0)",
-                webkitTextStroke: "1px rgb(49 67 102 / 0.16)",
-                duration: 1.4,
-                ease: "power2.out",
-                immediateRender: false,
-              },
-              at + 0.42,
-            );
         });
       });
     },
@@ -180,7 +135,7 @@ export default function Footer() {
         <Link
           href="/"
           aria-label="One Global Hospitality — home"
-          className="ft-col block w-[180px] lg:absolute lg:top-[calc(129*var(--u))] lg:left-[calc(68*var(--u))] lg:w-[calc(234*var(--u))]"
+          className="ft-col relative block w-[180px] lg:absolute lg:top-[calc(129*var(--u))] lg:left-[calc(68*var(--u))] lg:w-[calc(234*var(--u))]"
         >
           <Image
             src="/images/footer/logo.webp"
@@ -238,27 +193,20 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Outline wordmark — Poppins 120 / 1.2, hairline stroke, tucked under the bottom bar */}
+        {/* Outline wordmark — Poppins 120 / 1.2, hairline stroke, tucked under the bottom bar.
+            Centred in the frame so no letter is cut; on phones sized to fit the screen width. */}
         <div
           aria-hidden
           className="pointer-events-none relative h-[64px] overflow-hidden lg:absolute lg:inset-x-0 lg:top-0 lg:h-[calc(473*var(--u))]"
         >
+          {/* Static. On Home the travelling 3D ribbon (canvas/RibbonMorph) ends by tracing this
+              wordmark's outline over it (data-morph=wordmark), then this one fades out. */}
           <p
             aria-label="One Global Hospitality"
-            className="ft-word absolute bottom-[-18px] left-1/2 w-max -translate-x-1/2 font-sans text-[52px] leading-[1.2] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(49_67_102/0.16)] select-none lg:top-[calc(354*var(--u))] lg:bottom-auto lg:left-[calc(-780*var(--u))] lg:w-[calc(2984*var(--u))] lg:translate-x-0 lg:text-center lg:text-[calc(120*var(--u))]"
+            data-morph="wordmark"
+            className="absolute inset-x-0 bottom-[-6px] text-center font-sans text-[calc((100vw-2*var(--gutter))/12.8)] leading-[1.2] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(49_67_102/0.16)] select-none lg:top-[calc(354*var(--u))] lg:bottom-auto lg:text-[calc(120*var(--u))]"
           >
-            {WORDMARK.map((ch, i) =>
-              ch === " " ? (
-                " "
-              ) : (
-                <span
-                  key={i}
-                  className="ft-letter inline-block will-change-transform"
-                >
-                  {ch}
-                </span>
-              ),
-            )}
+            ONE GLOBAL HOSPITALITY
           </p>
         </div>
       </div>
