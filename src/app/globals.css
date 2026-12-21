@@ -39,6 +39,11 @@
   --color-muted: #686868;         /* captions (#646464 #595959 merged) */
   --color-ink-black: #101318;     /* form input text */
   --color-faint: #cbcbcb;         /* About page: light lead word ("We") */
+  --color-graphite: #565961;      /* Contact page: labels, intros, answers */
+  --color-hint: #777a82;          /* Contact page: form privacy note */
+  --color-line: #e4e2de;          /* Contact page: card / panel borders (#ebebeb merged) */
+  --color-field: #cdcbc7;         /* Contact page: form field borders */
+  --color-map: #eeece7;           /* Contact page: map placeholder fill */
 
   /* ---------- Type scale (desktop size = Figma px, scales with --u, never below the min) ---------- */
   --text-display-xl: max(44px, calc(90 * var(--u)));   /* CONTACT US, VISION & */
@@ -221,6 +226,28 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+@utility text-gradient-eyebrow {
+  /* Contact page eyebrows ("ENQUIRY FORM", "OUR VENUES", "FAQ") */
+  background-image: linear-gradient(90deg, #59c7e3 0%, #006098 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-chrome {
+  /* Contact hero "CONTACT US": cyan → pale highlight band → blue, top to bottom */
+  background-image: linear-gradient(179.49deg, #40bcdb 28.45%, #b3eeff 53.01%, #2f93b7 82.8%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gradient-venue {
+  /* Contact page: venue card headers + "Send Enquiry" (#57c4e1 → #40aace merged) */
+  background-image: linear-gradient(90deg, #50bcdb 0%, #43aed1 100%);
+}
+@utility bg-gradient-faq-open {
+  /* Contact page: the open question card */
+  background-image: linear-gradient(181.38deg, #f4fbfd 5.61%, #9cd8ea 216.09%);
 }
 @utility bg-gradient-button {
   background-image: linear-gradient(150.2deg, #3fbcdb 30.16%, #1f6993 119.94%);
