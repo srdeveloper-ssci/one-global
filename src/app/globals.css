@@ -334,6 +334,27 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+/* Radix Select locks page scroll by hiding the scrollbar, which nudges the header and resizes
+   the 3D canvas. Keep the scrollbar; the open list still blocks clicks on the page. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}
+
+/* Form dropdown + calendar panels (Radix): grow from the field they belong to */
+.form-popup {
+  transform-origin: var(--radix-select-content-transform-origin, var(--radix-popover-content-transform-origin));
+}
+.form-popup[data-state="open"] {
+  animation: form-popup-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes form-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
 /* Elements revealed by GSAP intro animations start hidden (see <noscript> in layout) */
 .js-reveal {
   visibility: hidden;

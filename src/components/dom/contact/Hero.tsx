@@ -17,11 +17,11 @@ import { CONTACT } from "./data";
  * empty and is not drawn.
  */
 
-/* Centres/radii measured from the Figma render (the image nodes are rotated, so their
-   metadata boxes don't match what shows). */
+/* Same pose, size and edge distance as Home's "Let's talk about possibilities" globes (client
+   request; Figma turns them 239° here). y is set against the title, as on Home, below the header. */
 const GLOBES: GlassGlobe[] = [
-  { x: -130, y: 320, r: 185, m: { x: -0.1, y: 0.14, r: 70 }, axis: [0.55, 0.45, 0.7], dir: 1, phase: 0.8 },
-  { x: 1600, y: 335, r: 185, m: { x: 1.1, y: 0.8, r: 74 }, axis: [-0.55, 0.45, 0.7], dir: -1, phase: 3.1 },
+  { x: -12, y: 290, r: 187, m: { x: -0.05, y: 0.21, r: 52 }, phase: 0.8 },
+  { x: 1523, y: 323, r: 186, m: { x: 1.06, y: 0.95, r: 62 }, mirror: true, phase: 3.1 },
 ];
 
 export default function ContactHero() {

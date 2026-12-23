@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { Form, Label } from "radix-ui";
+import DateField from "@/components/ui/DateField";
+import Select from "@/components/ui/Select";
 import HazeBlob from "@/components/dom/about/HazeBlob";
 import { BRANDS, CONTACT, ENQUIRY_TYPES } from "./data";
 import { Eyebrow, useReveal } from "./shared";
@@ -11,6 +14,9 @@ import { Eyebrow, useReveal } from "./shared";
  * form panel (824 × 742 at x 646, radius 42, 2-column fields 358 wide, gap 26).
  * Sizes use --k: Figma px on mobile, --u on desktop.
  *
+ * Controls are Radix: Form (labels + inline messages; an invalid submit focuses the first bad
+ * field), Select, and a calendar in a Popover for the date (see components/ui).
+ *
  * There is no backend yet: submitting opens the visitor's mail app with the enquiry filled in,
  * addressed to the general email (CONTACT.generalHref — still a PLACEHOLDER). Swap handleSubmit
  * for a server action / form endpoint when one exists.
@@ -18,7 +24,14 @@ import { Eyebrow, useReveal } from "./shared";
 
 const label = "block font-body text-[calc(14*var(--k))] leading-[calc(20*var(--k))] font-bold text-graphite";
 const field =
-  "mt-[calc(6*var(--k))] block h-[calc(54*var(--k))] w-full rounded-md border-[1.5px] border-field bg-white px-[calc(14.5*var(--k))] font-body text-[calc(17*var(--k))] leading-[calc(25*var(--k))] text-ink-black placeholder:text-hint/70 transition-[border-color,box-shadow] duration-200 outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgb(63_188_219/0.18)] lg:rounded-[calc(15*var(--u))]";
+  "mt-[calc(6*var(--k))] block h-[calc(54*var(--k))] w-full rounded-md border-[1.5px] border-field bg-white px-[calc(14.5*var(--k))] font-body text-[calc(17*var(--k))] leading-[calc(25*var(--k))] text-ink-black placeholder:text-hint/70 transition-[border-color,box-shadow] duration-200 outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgb(63_188_219/0.18)] data-[invalid]:border-[#c2362b] lg:rounded-[calc(15*var(--u))]";
+
+/** Select / date buttons: the same box as the inputs, laid out as a row */
+const trigger = field.replace("block ", "");
+const message = "mt-[calc(6*var(--k))] block font-body text-[calc(14*var(--k))] leading-[calc(20*var(--k))] text-[#b3261e]";
+
+/** At least 10 digits, not counting the prefilled +91 (other country codes are fine too). */
+const PHONE = String.raw`\s*(\+91[\s\-]*|(?!\+91)\+?)(\d[\s\-]*){10,}`;
 
 const POINTS = [`Reply within ${CONTACT.reply}`, "Packages shared by group size, date and budget"];
 
@@ -86,79 +99,51 @@ export default function EnquiryForm() {
           </ul>
         </div>
 
-        <form
+        <Form.Root
           onSubmit={handleSubmit}
           data-reveal
           className="rounded-3xl border-[1.5px] border-line bg-white p-[calc(24*var(--k))] sm:p-[calc(38.5*var(--k))] lg:rounded-[calc(42*var(--u))]"
         >
           <div className="grid gap-x-[calc(26*var(--k))] gap-y-[calc(20*var(--k))] sm:grid-cols-2">
+            <Form.Field name="name">
+              <Form.Label className={label}>Name</Form.Label>
+              <Form.Control required autoComplete="name" className={field} />
+              <Form.Message match="valueMissing" className={message}>Please enter your name.</Form.Message>
+            </Form.Field>
+            <Form.Field name="phone">
+              <Form.Label className={label}>Phone</Form.Label>
+              <Form.Control type="tel" required pattern={PHONE} autoComplete="tel" defaultValue="+91 " className={field} />
+              <Form.Message match="valueMissing" className={message}>Please enter your phone number.</Form.Message>
+              <Form.Message match="patternMismatch" className={message}>Please enter a 10-digit phone number.</Form.Message>
+            </Form.Field>
+            <Form.Field name="email">
+              <Form.Label className={label}>Email</Form.Label>
+              <Form.Control type="email" required autoComplete="email" className={field} />
+              <Form.Message match="valueMissing" className={message}>Please enter your email.</Form.Message>
+              <Form.Message match="typeMismatch" className={message}>Please enter a valid email, like name@example.com.</Form.Message>
+            </Form.Field>
+            <Form.Field name="city">
+              <Form.Label className={label}>City</Form.Label>
+              <Form.Control autoComplete="address-level2" className={field} />
+            </Form.Field>
             <div>
-              <label htmlFor="enq-name" className={label}>Name</label>
-              <input id="enq-name" name="name" required autoComplete="name" className={field} />
+              <Label.Root htmlFor="enq-type" className={label}>Enquiry type</Label.Root>
+              <Select id="enq-type" name="type" options={ENQUIRY_TYPES} defaultValue={ENQUIRY_TYPES[0]} className={trigger} />
             </div>
             <div>
-              <label htmlFor="enq-phone" className={label}>Phone</label>
-              <input id="enq-phone" name="phone" type="tel" required autoComplete="tel" defaultValue="+91 " className={field} />
+              <Label.Root htmlFor="enq-brand" className={label}>Preferred brand</Label.Root>
+              <Select id="enq-brand" name="brand" options={BRANDS} defaultValue={BRANDS[0]} className={trigger} />
             </div>
             <div>
-              <label htmlFor="enq-email" className={label}>Email</label>
-              <input id="enq-email" name="email" type="email" required autoComplete="email" className={field} />
+              <Label.Root htmlFor="enq-date" className={label}>Preferred date</Label.Root>
+              <DateField id="enq-date" name="date" className={trigger} />
             </div>
-            <div>
-              <label htmlFor="enq-city" className={label}>City</label>
-              <input id="enq-city" name="city" autoComplete="address-level2" className={field} />
-            </div>
-            <div>
-              <label htmlFor="enq-type" className={label}>Enquiry type</label>
+            <Form.Field name="message" className="sm:col-span-2 sm:mt-[calc(4*var(--k))]">
+              <Form.Label className={label}>Message</Form.Label>
               <div className="relative">
-                <select id="enq-type" name="type" defaultValue={ENQUIRY_TYPES[0]} className={`${field} cursor-pointer appearance-none pr-[calc(44*var(--k))]`}>
-                  {ENQUIRY_TYPES.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-                <Chevron />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="enq-brand" className={label}>Preferred brand</label>
-              <div className="relative">
-                <select id="enq-brand" name="brand" defaultValue={BRANDS[0]} className={`${field} cursor-pointer appearance-none pr-[calc(44*var(--k))]`}>
-                  {BRANDS.map((b) => (
-                    <option key={b}>{b}</option>
-                  ))}
-                </select>
-                <Chevron />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="enq-date" className={label}>Preferred date</label>
-              <div className="relative">
-                {/* native picker button kept (invisible) under the Figma calendar icon */}
-                <input
-                  id="enq-date"
-                  name="date"
-                  type="date"
-                  className={`${field} pr-[calc(14*var(--k))] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
-                />
-                <Image
-                  src="/images/contact/calendar.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="pointer-events-none absolute top-[calc(22*var(--k))] right-[calc(15.5*var(--k))] size-[calc(20*var(--k))]"
-                />
-              </div>
-            </div>
-            <div className="sm:col-span-2 sm:mt-[calc(4*var(--k))]">
-              <label htmlFor="enq-message" className={label}>Message</label>
-              <div className="relative">
-                <textarea
-                  id="enq-message"
-                  name="message"
-                  required
-                  rows={5}
-                  className={`${field} h-[calc(152*var(--k))] min-h-[calc(100*var(--k))] resize-y py-[calc(12*var(--k))]`}
-                />
+                <Form.Control asChild>
+                  <textarea required rows={5} className={`${field} h-[calc(152*var(--k))] min-h-[calc(100*var(--k))] resize-y py-[calc(12*var(--k))]`} />
+                </Form.Control>
                 <Image
                   src="/images/contact/resize.svg"
                   alt=""
@@ -167,7 +152,8 @@ export default function EnquiryForm() {
                   className="pointer-events-none absolute right-[calc(3.5*var(--k))] bottom-[calc(3.5*var(--k))] size-[calc(20*var(--k))] bg-white"
                 />
               </div>
-            </div>
+              <Form.Message match="valueMissing" className={message}>Please tell us a little about your plans.</Form.Message>
+            </Form.Field>
           </div>
 
           <div className="mt-[calc(24*var(--k))] flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -176,27 +162,14 @@ export default function EnquiryForm() {
                 ? "Your mail app should have opened with the enquiry. Send it from there."
                 : "We use your details only to respond to this enquiry."}
             </p>
-            <button
-              type="submit"
+            <Form.Submit
               className="bg-gradient-venue h-[calc(56*var(--k))] w-full shrink-0 cursor-pointer rounded-[calc(19*var(--k))] font-body text-[calc(18*var(--k))] leading-[calc(22*var(--k))] font-bold text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric sm:w-[calc(184*var(--k))]"
             >
               Send Enquiry
-            </button>
+            </Form.Submit>
           </div>
-        </form>
+        </Form.Root>
       </div>
     </section>
-  );
-}
-
-function Chevron() {
-  return (
-    <Image
-      src="/images/contact/chevron.svg"
-      alt=""
-      width={18}
-      height={18}
-      className="pointer-events-none absolute top-[calc(24*var(--k))] right-[calc(16*var(--k))] size-[calc(18*var(--k))]"
-    />
   );
 }

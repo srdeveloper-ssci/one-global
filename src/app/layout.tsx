@@ -27,8 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Persistent 3D layer (fixed, z-index -1: above page backgrounds, below content) */}
           <CanvasRoot />
           <Header />
-          {/* HTML content layer — no z-index on purpose, so section backgrounds can sit beneath the canvas */}
-          <main className="relative">{children}</main>
+          {/* HTML content layer — no z-index on purpose, so section backgrounds can sit beneath the canvas.
+              overflow-x-clip: decorative blobs and 100vw-wide frames must not make the page scroll sideways (clip, unlike hidden, keeps position:sticky working) */}
+          <main className="relative overflow-x-clip">{children}</main>
           <Footer />
         </SmoothScroll>
       </body>

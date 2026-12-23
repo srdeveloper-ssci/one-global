@@ -13,7 +13,7 @@ import GlassRibbons, { type GlassGlobe } from "@/components/canvas/GlassRibbons"
  * stacks them, centred.
  *
  * Figma's two "Transparent glass ribbon globe" images (left/right corners) are drawn in
- * 3D by GlassRibbons. Without WebGL the section simply shows no globes (decoration only).
+ * 3D by GlassRibbons (one Blender model, mirrored on the right). Without WebGL the section simply shows no globes (decoration only).
  */
 
 /* Globe centres/radii measured from the Figma render (nodes 2662:1129 / 2662:1130).
@@ -21,9 +21,9 @@ import GlassRibbons, { type GlassGlobe } from "@/components/canvas/GlassRibbons"
    over the FAQ above / the footer below. */
 const GLOBES: GlassGlobe[] = [
   // left: small loops face right, toward the text
-  { x: -9, y: 182, r: 187, m: { x: -0.06, y: 0.15, r: 84 }, axis: [0.55, 0.45, 0.7], dir: 1, phase: 0 },
+  { x: -12, y: 182, r: 187, m: { x: -0.06, y: 0.15, r: 84 }, phase: 0 },
   // right: small loops face left
-  { x: 1521, y: 215, r: 186, m: { x: 1.07, y: 0.84, r: 88 }, axis: [-0.55, 0.45, 0.7], dir: -1, phase: 2.4 },
+  { x: 1523, y: 215, r: 186, m: { x: 1.07, y: 0.84, r: 88 }, mirror: true, phase: 2.4 },
 ]
 
 export default function Contact() {

@@ -50,8 +50,8 @@ export const average = Average({ weight: "400", subsets: ["latin"], variable: "-
 
 export const homeAboutFontVariables = [geist, average].map((f) => f.variable).join(" ");
 
-/** Home FAQ cards */
-export const inter = Inter({ weight: ["400", "600"], subsets: ["latin"], variable: "--font-inter", display: "swap" });
+/** Home FAQ cards + Insights article (300) */
+export const inter = Inter({ weight: ["300", "400", "600"], subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 /** About page: script "Our", founder name + quote, small-caps labels */
 export const beauRivage = Beau_Rivage({ weight: "400", subsets: ["latin"], variable: "--font-beau-rivage", display: "swap" });
