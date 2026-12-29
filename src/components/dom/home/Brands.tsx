@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, whileOnScreen } from "@/lib/gsap";
 import { ArrowButton } from "@/components/ui/Button";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { MaskedWords } from "@/components/ui/MaskedWords";
@@ -13,7 +13,7 @@ import { MaskedWords } from "@/components/ui/MaskedWords";
  * mobile stacks them in normal flow.
  *
  * Cards: inside a card, sizes use --k (1px on mobile, one Figma px on desktop), so the
- * same Figma numbers drive both. Motion: cards rise into their staircase, then float;
+ * same Figma numbers drive both. Motion: cards scale up one by one (as the FAQ's), then float;
  * each drifts at its own scroll depth and tilts toward the pointer with a glare.
  */
 
@@ -116,24 +116,24 @@ export default function Brands() {
           scrollTrigger: enter(".brands-badge", "top 85%"),
         });
 
-        // (On desktop the <ul> is an empty static box, so cards trigger on themselves / the section.)
-        gsap.utils.toArray<HTMLElement>(".brand-card").forEach((card, i) => {
-          // Cards rise + un-tilt into the staircase, one after another…
-          gsap.from(card.querySelector(".brand-enter"), {
-            autoAlpha: 0,
-            y: 140,
-            rotationX: -28,
-            transformPerspective: 1000,
-            transformOrigin: "50% 100%",
-            duration: 1.4,
-            delay: i * 0.12,
-            ease: "power3.out",
-            scrollTrigger: enter(card, "top 90%"),
-          });
+        // Cards scale up one by one: the same entrance as the FAQ tiles (Faq.tsx)
+        const desktop = window.matchMedia("(min-width: 1024px)").matches;
+        const cards = gsap.utils.toArray<HTMLElement>(".brand-card");
+        const scaleIn = (els: Element[], scrollTrigger?: ScrollTrigger.Vars) =>
+          gsap.to(
+            els.map((c) => c.querySelector(".brand-enter")),
+            { autoAlpha: 1, scale: 1, duration: 0.7, stagger: 0.18, ease: "back.out(1.4)", clearProps: "transform", scrollTrigger },
+          );
+        gsap.set(".brand-enter", { autoAlpha: 0, scale: 0.6 });
+        // Desktop: all from the first card (the <ul> is an empty static box there). Phones: they are
+        // stacked, so each plays when it comes into view
+        if (desktop) scaleIn(cards, enter(cards[0], "top 75%"));
+        else ScrollTrigger.batch(cards, { start: "top 85%", once: true, onEnter: (els) => scaleIn(els) });
 
-          // …each drifting at its own scroll depth (further right = deeper)…
+        cards.forEach((card) => {
+          // Each drifts at its own scroll depth (further right = deeper)…
           // (phones: a third of the depth — the cards stack there, and full depth opened big gaps)
-          const d = Number(card.dataset.depth) * (window.matchMedia("(min-width: 1024px)").matches ? 1 : 0.35);
+          const d = Number(card.dataset.depth) * (desktop ? 1 : 0.35);
           gsap.fromTo(
             card,
             { y: d },
