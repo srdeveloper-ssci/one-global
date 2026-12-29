@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { useHasWebGL } from "@/lib/webgl";
+import { useDesktopLayout, useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
 import { ArrowButton } from "@/components/ui/Button";
 import { GlassBadge } from "@/components/ui/GlassBadge";
@@ -13,7 +13,7 @@ import RibbonMorph from "@/components/canvas/RibbonMorph";
  * Home hero — Figma frame "OneGH" (1512 wide), y 0 → 900.
  * Desktop (lg+): elements are placed at their Figma coordinates, scaled by --u.
  * Mobile: the same elements stack in normal flow.
- * The globe is 3D (RibbonMorph: it re-forms into a new shape for every home section);
+ * The globe is 3D (RibbonMorph: on desktop it re-forms into a new shape for every home section, on phones it stays put);
  * the <div ref={anchor} data-morph="globe"> only marks where it starts.
  */
 export default function Hero() {
@@ -21,6 +21,7 @@ export default function Hero() {
   const anchor = useRef<HTMLDivElement>(null);
   // Fall back to the original globe image when WebGL isn't available
   const webgl = useHasWebGL();
+  const desktop = useDesktopLayout();
 
   useGSAP(
     () => {
@@ -95,7 +96,8 @@ export default function Hero() {
       {/* 3D globe → rendered in the shared canvas */}
       {webgl && (
         <Three>
-          <RibbonMorph />
+          {/* phones: the globe stays here; desktop: it travels on through the sections */}
+          {desktop ? <RibbonMorph key="travel" /> : <RibbonMorph key="stay" only="globe" />}
         </Three>
       )}
 

@@ -141,7 +141,7 @@ function Tile({ item, index, wide, open, onToggle }: { item: FaqItem; index: num
 }
 
 type Props = {
-  /** Draw the FAQ ribbon here (desktop layout only). Home leaves it off: its travelling ribbon passes through. */
+  /** Draw the FAQ ribbon here (desktop layout only). Home leaves it off: on desktop its travelling ribbon passes through. */
   ribbon?: boolean;
   /** 4 or 5 questions (what fills the desktop grid). Default: the site-wide five. */
   items?: FaqItem[];

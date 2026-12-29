@@ -26,8 +26,10 @@ import { ARC, MAIN, createRibbon, setReveal } from "./RibbonGlobe";
  * Each shape forms as its section's top crosses 95% → 30% of the screen, and is pinned to its
  * section (or an anchor inside it), so it scrolls with the content it belongs to.
  *
- * With `only="faq"` (Brands page) there is just the FAQ strip: it draws itself on along its length
- * as the section comes in, and stays there.
+ * With `only` there is just one shape, which stays in its section:
+ *   "faq"   — the FAQ strip, drawn on along its length as the section comes in (Brands, Insights,
+ *             Contact; desktop layout only)
+ *   "globe" — the hero globe, for Home's phone layout: it scrolls away with the hero
  *
  * One ribbon mesh (same rows/columns for every shape). Only the current pair of shapes is loaded:
  * `position`/`normal` = shape i, `posB`/`nrmB` = shape i + 1. The vertex shader places each one
@@ -636,6 +638,8 @@ const STOPS: StopDef[] = [
 /** Just the FAQ strip, for pages without the travelling ribbon (both shape slots hold it). */
 const FAQ_STOP = STOPS.find((d) => d.section === "#faq")!;
 const FAQ_ONLY: StopDef[] = [FAQ_STOP, FAQ_STOP];
+/** Just the hero globe, staying where it is (Home below 1024px). */
+const GLOBE_ONLY: StopDef[] = [STOPS[0], STOPS[0]];
 
 // ---------------------------------------------------------------- shader
 
@@ -904,8 +908,8 @@ const newPose = (): Pose => ({ x: 0, y: 0, z: 0, scale: 1, rot: new THREE.Matrix
 
 // ---------------------------------------------------------------- component
 
-export default function RibbonMorph({ only }: { only?: "faq" }) {
-  const stops = only === "faq" ? FAQ_ONLY : STOPS;
+export default function RibbonMorph({ only }: { only?: "faq" | "globe" }) {
+  const stops = only === "faq" ? FAQ_ONLY : only === "globe" ? GLOBE_ONLY : STOPS;
   const lowPower = useLowPower();
 
   // The ribbon mesh (rows × cols match the hero globe, so the globe shape is its rest pose)
@@ -941,6 +945,7 @@ export default function RibbonMorph({ only }: { only?: "faq" }) {
   // never waits for it; until it arrives the strip simply keeps its own colour.
   const orbTex = useRef<THREE.Texture | null>(null);
   useEffect(() => {
+    if (only) return; // no About stop
     let tex: THREE.Texture | null = null;
     let alive = true;
     new THREE.TextureLoader().load(ORB_TEX, (t) => {
@@ -958,7 +963,7 @@ export default function RibbonMorph({ only }: { only?: "faq" }) {
       tex?.dispose();
       orbTex.current = null;
     };
-  }, []);
+  }, [only]);
 
   const mesh = useRef<THREE.Mesh>(null);
   const mat = useRef<THREE.MeshPhysicalMaterial>(null);
@@ -1048,7 +1053,8 @@ export default function RibbonMorph({ only }: { only?: "faq" }) {
     }
 
     // --- poses of the two shapes in play
-    const live: Live = { t: s.reduced ? 0 : three.clock.elapsedTime, px: three.pointer.x, py: three.pointer.y, scrollY, intro: intro.current };
+    const still = only === "globe"; // a scrolling finger must not tilt it
+    const live: Live = { t: s.reduced ? 0 : three.clock.elapsedTime, px: still ? 0 : three.pointer.x, py: still ? 0 : three.pointer.y, scrollY, intro: intro.current };
     poseOf(stops[i], ctx, live, s.a);
     poseOf(stops[i + 1], ctx, live, s.b);
 
@@ -1056,10 +1062,10 @@ export default function RibbonMorph({ only }: { only?: "faq" }) {
     me.scale.setScalar(upp);
 
     // --- draw-on intro; the thin outer arc belongs to the hero globe only
-    setReveal(ribbon.r, only ? f : intro.current.reveal); // FAQ strip alone: drawn on by the scroll
+    setReveal(ribbon.r, only === "faq" ? f : intro.current.reveal); // FAQ strip alone: drawn on by the scroll
     const ag = arcGroup.current;
     const last = stops.length - 2;
-    const arcPose = !only && i === 0 ? s.a : null;
+    const arcPose = only !== "faq" && i === 0 ? s.a : null;
     if (ag) {
       ag.visible = !!arcPose;
       if (arcPose) {
@@ -1067,7 +1073,7 @@ export default function RibbonMorph({ only }: { only?: "faq" }) {
         ag.scale.setScalar(arcPose.scale * upp);
         s.arcRot.set(TILT_X - live.py * 0.12, 0, TILT_Z - live.px * 0.1);
         ag.rotation.copy(s.arcRot);
-        setReveal(arc, Math.min((intro.current.reveal - 0.55) / 0.45, 1 - f * 2.5));
+        setReveal(arc, Math.min((intro.current.reveal - 0.55) / 0.45, still ? 1 : 1 - f * 2.5));
       }
     }
 

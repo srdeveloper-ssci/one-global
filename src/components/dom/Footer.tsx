@@ -194,19 +194,19 @@ export default function Footer() {
         </div>
 
         {/* Outline wordmark — Poppins 120 / 1.2, hairline stroke, tucked under the bottom bar.
-            Centred in the frame so no letter is cut; on phones sized to fit the screen width. */}
+            Centred in the frame so no letter is cut; on phones two lines, each as wide as the screen allows. */}
         <div
           aria-hidden
-          className="pointer-events-none relative h-[64px] overflow-hidden lg:absolute lg:inset-x-0 lg:top-0 lg:h-[calc(473*var(--u))]"
+          className="pointer-events-none relative pt-4 pb-5 lg:overflow-hidden lg:p-0 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[calc(473*var(--u))]"
         >
           {/* Static. On Home the travelling 3D ribbon (canvas/RibbonMorph) ends by tracing this
               wordmark's outline over it (data-morph=wordmark), then this one fades out. */}
           <p
             aria-label="One Global Hospitality"
             data-morph="wordmark"
-            className="absolute inset-x-0 bottom-[-6px] text-center font-sans text-[calc((100vw-2*var(--gutter))/12.8)] leading-[1.2] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(49_67_102/0.16)] select-none lg:top-[calc(354*var(--u))] lg:bottom-auto lg:text-[calc(120*var(--u))]"
+            className="text-center font-sans text-[calc((100vw-2*var(--gutter))/6.1)] leading-[1.05] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(49_67_102/0.16)] select-none lg:absolute lg:inset-x-0 lg:top-[calc(354*var(--u))] lg:text-[calc(120*var(--u))] lg:leading-[1.2]"
           >
-            ONE GLOBAL HOSPITALITY
+            <span className="max-lg:block">ONE GLOBAL</span> <span className="max-lg:block">HOSPITALITY</span>
           </p>
         </div>
       </div>
