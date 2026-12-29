@@ -9,13 +9,13 @@ export const metadata: Metadata = {
     "Meet the brands of One Global Hospitality: The Luxe Café, The Game Luxe, The Game Junction, Snow Village and Cozy – The Casual Lounge.",
 };
 
-/* Figma frame "Brands" (2877:1418). The FAQ has the same content as Home's; the footer is shared (layout). */
+/* Figma frame "Brands" (2877:1418). The FAQ is Home's, with its ribbon; the footer is shared (layout). */
 export default function BrandsPage() {
   return (
     <>
       <BrandsHero />
       <BrandList />
-      <Faq />
+      <Faq ribbon />
     </>
   );
 }

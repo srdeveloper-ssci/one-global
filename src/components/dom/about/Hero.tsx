@@ -9,7 +9,7 @@ import { ArrowButton } from "@/components/ui/Button";
  * About page hero — Figma frame "About US" (2867:1092), y 0 → 830.
  * Desktop (lg+) places elements at Figma coordinates via --u; mobile stacks them, centred.
  * The two cyan ribbons are the Figma "Sculpted Cyan Ribbon Hero Accents" image (right one
- * as-is, left one mirrored); they float gently and lean toward the pointer.
+ * as-is, left one mirrored); they stay still and only move with the scroll.
  */
 export default function AboutHero() {
   const root = useRef<HTMLElement>(null);
@@ -23,15 +23,8 @@ export default function AboutHero() {
         tl.fromTo(".ah-eyebrow", { autoAlpha: 0, letterSpacing: "0.6em" }, { autoAlpha: 1, letterSpacing: "0em", duration: 1.2 })
           .fromTo(".ah-line", { yPercent: 110, autoAlpha: 1 }, { yPercent: 0, duration: 1.2, stagger: 0.12 }, "-=0.9")
           .fromTo(".ah-cta", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.7")
-          .fromTo(".ah-ribbon-r", { autoAlpha: 0, x: 120, rotate: 8 }, { autoAlpha: 1, x: 0, rotate: 0, duration: 1.6, ease: "power3.out" }, 0.1)
-          .fromTo(".ah-ribbon-l", { autoAlpha: 0, x: -120, rotate: -8 }, { autoAlpha: 1, x: 0, rotate: 0, duration: 1.6, ease: "power3.out" }, 0.1)
+          .fromTo([".ah-ribbon-r", ".ah-ribbon-l"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: "power2.out" }, 0.1)
           .fromTo(".ah-ghost", { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: "power2.out" }, 0.2);
-
-        // Ribbons bob on their own (inner wrapper, so the pointer lean below can add to it).
-        // They pivot on their window-edge side (origin-right / origin-left), so they never detach from it.
-        const loop = { repeat: -1, yoyo: true, ease: "sine.inOut" };
-        gsap.to(".ah-bob-r", { y: -18, rotate: 2.5, duration: 4.2, ...loop });
-        gsap.to(".ah-bob-l", { y: 16, rotate: -2, duration: 4.8, ...loop });
 
         // Scroll: ghost words drift apart, ribbons part to the sides, copy lifts away
         const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
@@ -40,26 +33,6 @@ export default function AboutHero() {
         gsap.to(".ah-ribbon-r", { xPercent: 18, yPercent: -8, ease: "none", scrollTrigger: scrub });
         gsap.to(".ah-ribbon-l", { xPercent: -18, yPercent: -8, ease: "none", scrollTrigger: scrub });
         gsap.to(".ah-copy", { y: -70, ease: "none", scrollTrigger: scrub });
-      });
-
-      // Ribbons lean toward the pointer (desktop mice only)
-      mm.add("(prefers-reduced-motion: no-preference) and (pointer: fine)", () => {
-        const set = (sel: string, prop: string) => gsap.quickTo(sel, prop, { duration: 1.2, ease: "power3.out" });
-        const rx = set(".ah-lean-r", "x");
-        const ry = set(".ah-lean-r", "y");
-        const lx = set(".ah-lean-l", "x");
-        const ly = set(".ah-lean-l", "y");
-        const onMove = (e: PointerEvent) => {
-          const dx = e.clientX / window.innerWidth - 0.5;
-          const dy = e.clientY / window.innerHeight - 0.5;
-          // sideways lean only ever pushes a wave outward, never away from its edge
-          rx(Math.max(0, dx) * 30);
-          ry(dy * 20);
-          lx(Math.min(0, dx) * 30);
-          ly(dy * 26);
-        };
-        window.addEventListener("pointermove", onMove);
-        return () => window.removeEventListener("pointermove", onMove);
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -73,7 +46,7 @@ export default function AboutHero() {
     <section
       ref={root}
       aria-labelledby="about-hero-title"
-      className="relative overflow-hidden pt-36 pb-24 text-center lg:h-[calc(830*var(--u))] lg:p-0"
+      className="relative overflow-hidden pt-36 pb-48 text-center md:pb-32 lg:h-[calc(830*var(--u))] lg:p-0"
     >
       {/* Figma "Rectangle 111145239": pale blue light wash (1523 × 808) — beneath the 3D canvas */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-0 -z-20 lg:bottom-auto lg:h-[calc(808*var(--u))]">
@@ -85,23 +58,15 @@ export default function AboutHero() {
         each wave starts right at the edge on any viewport. */}
       <div
         aria-hidden
-        className="ah-ribbon-r js-reveal pointer-events-none absolute top-[58%] right-0 w-[48vw] max-w-[300px] lg:top-[calc(171*var(--u))] lg:w-[calc(550*var(--u))] lg:max-w-none"
+        className="ah-ribbon-r js-reveal pointer-events-none absolute right-0 bottom-6 w-[42vw] max-w-[280px] lg:bottom-auto lg:top-[calc(171*var(--u))] lg:w-[calc(550*var(--u))] lg:max-w-none"
       >
-        <div className="ah-lean-r">
-          <div className="ah-bob-r origin-right">
-            <Image src="/images/about-page/ribbon.webp" alt="" width={685} height={822} priority className="h-auto w-full" />
-          </div>
-        </div>
+        <Image src="/images/about-page/ribbon.webp" alt="" width={685} height={822} sizes="(min-width: 1024px) 37vw, (min-width: 668px) 280px, 42vw" priority className="h-auto w-full" />
       </div>
       <div
         aria-hidden
-        className="ah-ribbon-l js-reveal pointer-events-none absolute top-[58%] left-0 w-[45vw] max-w-[282px] lg:top-[calc(185*var(--u))] lg:w-[calc(516*var(--u))] lg:max-w-none"
+        className="ah-ribbon-l js-reveal pointer-events-none absolute bottom-6 left-0 w-[40vw] max-w-[264px] lg:bottom-auto lg:top-[calc(185*var(--u))] lg:w-[calc(516*var(--u))] lg:max-w-none"
       >
-        <div className="ah-lean-l">
-          <div className="ah-bob-l origin-left">
-            <Image src="/images/about-page/ribbon.webp" alt="" width={685} height={822} priority className="h-auto w-full -scale-x-100" />
-          </div>
-        </div>
+        <Image src="/images/about-page/ribbon.webp" alt="" width={685} height={822} sizes="(min-width: 1024px) 37vw, (min-width: 668px) 280px, 42vw" priority className="h-auto w-full -scale-x-100" />
       </div>
 
       {/* Design-frame container: 1512 Figma px wide on desktop */}
@@ -127,13 +92,12 @@ export default function AboutHero() {
             id="about-hero-title"
             className="mt-4 font-display text-h2 leading-[1.3] text-navy lg:absolute lg:top-[calc(300*var(--u))] lg:left-[calc(278*var(--u))] lg:mt-0 lg:w-[calc(956*var(--u))]"
           >
-            {/* line masks are inline-block on mobile so the title can wrap freely */}
-            <span className="inline-block overflow-hidden pb-[0.06em] lg:block">
+            <span className="block overflow-hidden pb-[0.06em]">
               <span className="ah-line js-reveal block">
                 DISCOVER WHAT MAKES US <span className="text-gradient-brand">ONE</span>
               </span>
             </span>
-            <span className="inline-block overflow-hidden pb-[0.06em] lg:block">
+            <span className="block overflow-hidden pb-[0.06em]">
               <span className="ah-line js-reveal block text-gradient-brand">GLOBAL HOSPITALITY</span>
             </span>
           </h1>

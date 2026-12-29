@@ -93,7 +93,7 @@ function createStar(perArm: number, rings: number) {
 }
 
 const starVertex = /* glsl */ `
-  #include <clipping_planes_pars_vertex>
+  varying float vWorldY;
   varying vec3 vN;
   varying vec3 vV;
   varying vec2 vP;
@@ -103,18 +103,19 @@ const starVertex = /* glsl */ `
     vN = normalize(normalMatrix * normal);
     vV = normalize(-mvPosition.xyz);
     gl_Position = projectionMatrix * mvPosition;
-    #include <clipping_planes_vertex>
+    vWorldY = (modelMatrix * vec4(position, 1.0)).y;
   }
 `;
 
 const starFragment = /* glsl */ `
-  #include <clipping_planes_pars_fragment>
+  uniform float uBottom; // section bottom, world units: nothing is drawn below it
+  varying float vWorldY;
   varying vec3 vN;
   varying vec3 vV;
   varying vec2 vP;
 
   void main() {
-    #include <clipping_planes_fragment>
+    if (vWorldY < uBottom) discard;
     vec3 n = normalize(vN);
     float ndv = clamp(dot(n, normalize(vV)), 0.0, 1.0);
     vec3 r = reflect(-normalize(vV), n);
@@ -151,21 +152,15 @@ export default function GlossStars({
   );
 
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
-  const clip = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6));
+  const uniforms = useMemo(() => stars.map(() => ({ uBottom: { value: -1e6 } })), [stars]);
   const shown = useRef(reducedMotion ? 1 : 0);
-
-  useEffect(() => {
-    meshes.current.forEach((m) => {
-      if (m) (m.material as THREE.Material).clippingPlanes = [clip.current];
-    });
-  }, []);
 
   useFrame((state, delta) => {
     const sec = section.current?.getBoundingClientRect();
     if (!sec) return;
     const { width: W, height: H } = state.size;
     const upp = state.viewport.height / H; // world units per CSS px at z = 0
-    clip.current.constant = (sec.bottom - H / 2) * upp;
+    const bottom = (H / 2 - sec.bottom) * upp;
     const visible = sec.bottom > 0 && sec.top < H;
     if (visible) shown.current = THREE.MathUtils.damp(shown.current, 1, 2.4, delta);
     const p = shown.current;
@@ -180,6 +175,7 @@ export default function GlossStars({
       if (!m || !r) return;
       m.visible = visible;
       if (!visible) return;
+      (m.material as THREE.ShaderMaterial).uniforms.uBottom.value = bottom;
       const bob = Math.sin(t * 0.8 + s.phase) * r.height * 0.025;
       m.position.set((r.left + r.width / 2 - W / 2) * upp, -(r.top + r.height / 2 + bob - H / 2) * upp, 0);
       m.scale.setScalar(Math.max((r.width / 2) * upp * p, 1e-4));
@@ -202,7 +198,7 @@ export default function GlossStars({
       geometry={geometry}
       visible={false}
     >
-      <shaderMaterial vertexShader={starVertex} fragmentShader={starFragment} transparent clipping />
+      <shaderMaterial vertexShader={starVertex} fragmentShader={starFragment} uniforms={uniforms[i]} transparent />
     </mesh>
   ));
 }

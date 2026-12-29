@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
 import HazeBlob from "./HazeBlob";
 
 /*
@@ -36,9 +36,13 @@ export default function Founder() {
           .from(".fd-quote-text", { autoAlpha: 0, x: -16, duration: 0.9, ease: "power3.out" }, 1.2)
           .from(".fd-link", { autoAlpha: 0, y: 16, duration: 0.8, ease: "power3.out" }, 1.3);
 
-        // Glass panel: rises in, then floats
+        // Glass panel: rises in
         gsap.from(".fd-glass", { autoAlpha: 0, y: 100, scale: 0.92, duration: 1.6, ease: "power3.out", scrollTrigger: enter(".fd-glass", "top 85%") });
-        gsap.to(".fd-glass-float", { y: -16, rotate: 1.2, duration: 4.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      });
+
+      // Always-running loop: desktop only, to spare phone batteries
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
+        gsap.to(".fd-glass-float", { y: -16, rotate: 1.2, duration: 4.5, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
       });
 
       // Glass panel tilts toward the pointer (desktop mice only)
@@ -92,11 +96,11 @@ export default function Founder() {
 
         <div className="fd-copy relative mt-10 lg:static lg:mt-0">
           {/* Faustina 500, 52 / 68, slate — at (101, 202) */}
-          <h3 className="overflow-hidden font-serif text-[36px] leading-[1.3] font-medium text-slate lg:absolute lg:top-[calc(202*var(--u))] lg:left-[calc(101*var(--u))] lg:text-[calc(52*var(--u))] lg:leading-[calc(68*var(--u))] lg:whitespace-nowrap">
+          <h3 className="overflow-hidden font-serif text-[clamp(28px,9vw,36px)] leading-[1.3] font-medium text-slate lg:absolute lg:top-[calc(202*var(--u))] lg:left-[calc(101*var(--u))] lg:text-[calc(52*var(--u))] lg:leading-[calc(68*var(--u))] lg:whitespace-nowrap">
             <span className="fd-name block">Mr. Naresh Dhoundiyal</span>
           </h3>
           {/* Moderustic 18 / 33, tracking 4.86, 80% black — at (102, 270) */}
-          <p className="fd-role mt-1 font-rustic text-[14px] leading-[28px] tracking-[0.27em] text-black/80 lg:absolute lg:top-[calc(270*var(--u))] lg:left-[calc(102*var(--u))] lg:mt-0 lg:text-[calc(18*var(--u))] lg:leading-[calc(33*var(--u))] lg:whitespace-nowrap">
+          <p className="fd-role mt-1 font-rustic text-[clamp(12px,3.4vw,14px)] leading-[28px] tracking-[0.27em] text-black/80 lg:absolute lg:top-[calc(270*var(--u))] lg:left-[calc(102*var(--u))] lg:mt-0 lg:text-[calc(18*var(--u))] lg:leading-[calc(33*var(--u))] lg:whitespace-nowrap">
             FOUNDER &amp; MANAGING DIRECTOR
           </p>
           {/* Arial 20 / 33, 80% black, 772 wide — at (102, 333) */}
@@ -126,7 +130,7 @@ export default function Founder() {
           {/* LinkedIn: icon 30 at (107, 616); Moderustic 18 / 33, tracking 1.62 at (155, 616); arrow 36 × 24 at (373, 620) */}
           <a
             href={LINKEDIN_URL}
-            className="fd-link group mt-8 inline-flex items-center gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric lg:absolute lg:top-[calc(616*var(--u))] lg:left-[calc(107*var(--u))] lg:mt-0 lg:gap-[calc(18*var(--u))]"
+            className="fd-link group mt-8 inline-flex min-h-11 items-center lg:min-h-0 gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric lg:absolute lg:top-[calc(616*var(--u))] lg:left-[calc(107*var(--u))] lg:mt-0 lg:gap-[calc(18*var(--u))]"
           >
             <Image
               src="/images/about-page/linkedin.png"
@@ -152,7 +156,7 @@ export default function Founder() {
         {/* Glass panel — 596 × 608 at (924, 109), 70% opacity */}
         <div
           aria-hidden
-          className="fd-glass pointer-events-none relative mx-auto mt-12 w-[86%] max-w-[420px] lg:absolute lg:top-[calc(109*var(--u))] lg:left-[calc(924*var(--u))] lg:m-0 lg:w-[calc(596*var(--u))] lg:max-w-none"
+          className="fd-glass pointer-events-none relative mx-auto mt-10 w-[68%] max-w-[320px] lg:absolute lg:top-[calc(109*var(--u))] lg:left-[calc(924*var(--u))] lg:m-0 lg:w-[calc(596*var(--u))] lg:max-w-none"
         >
           <div className="fd-glass-float">
             {/* Figma fills the 596 × 608 frame (object-cover) */}
@@ -161,7 +165,7 @@ export default function Founder() {
                 src="/images/about-page/founder-glass.webp"
                 alt=""
                 fill
-                sizes="(min-width: 1024px) 40vw, 86vw"
+                sizes="(min-width: 1024px) 40vw, 68vw"
                 className="object-cover opacity-70"
               />
             </div>

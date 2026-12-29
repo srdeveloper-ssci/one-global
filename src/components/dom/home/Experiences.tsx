@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Suspense, useCallback, useRef, useState } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
 import { useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
 import { ArrowButton } from "@/components/ui/Button";
@@ -173,8 +173,8 @@ export default function Experiences() {
           .from(".exp-count", { autoAlpha: 0, duration: 1 }, 0.6);
 
         // Soft glows breathe
-        gsap.to(".exp-glow-a", { x: 40, y: -20, scale: 1.12, duration: 6, repeat: -1, yoyo: true, ease: "sine.inOut" });
-        gsap.to(".exp-glow-b", { x: -50, y: -15, scale: 1.15, duration: 7.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(".exp-glow-a", { x: 40, y: -20, scale: 1.12, duration: 6, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
+        gsap.to(".exp-glow-b", { x: -50, y: -15, scale: 1.15, duration: 7.5, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
       });
     },
     { scope: root },
@@ -243,7 +243,7 @@ export default function Experiences() {
 
       {/* WebGL photo → rendered in the shared canvas (own Suspense: textures load lazily) */}
       {webgl && (
-        <Three>
+        <Three defer={root}>
           <Suspense fallback={null}>
             <SlideDistort
               anchor={anchor}
@@ -346,7 +346,7 @@ export default function Experiences() {
                   className="absolute top-[calc(4*var(--k))] left-[calc(6*var(--k))] h-[calc(45*var(--k))] w-[calc(44*var(--k))] transition-transform duration-500 group-hover:scale-110"
                 />
                 {/* frosted glass over the fill (Figma "Blur_bottom": blur 12, white 6%) */}
-                <span className="absolute inset-0 rounded-full bg-white/[0.06] backdrop-blur-[12px] lg:backdrop-blur-[calc(12*var(--u))]" />
+                <span className="absolute inset-0 rounded-full bg-white/[0.06] lg:backdrop-blur-[calc(12*var(--u))]" />
                 <Image
                   src="/images/experiences/arrow-next.svg"
                   alt=""

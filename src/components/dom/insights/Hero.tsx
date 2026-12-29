@@ -1,20 +1,26 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { useHasWebGL } from "@/lib/webgl";
+import { Three } from "@/components/canvas/tunnel";
+import FooterSilk from "@/components/canvas/FooterSilk";
 import { MaskedWords } from "@/components/ui/MaskedWords";
 
 /*
  * Insights page hero — Figma's second "Brands" frame (3332:1148, 1523 wide), y 0 → 740.
  * Content column: 1333 wide, centred. The "&" is in Jakarta (Figma: Atkinson Hyperlegible), as
- * Audiowide's is hard to read. Same light wash as the Brands page hero.
+ * Audiowide's is hard to read. Same light wash as the Brands page hero, moving the same
+ * way (FooterSilk, with the blue repeated at the bottom left).
  */
 
 const TITLE = [{ word: "NEWS" }, { word: "&", accent: true }, { word: "INSIGHTS" }];
 
 export default function InsightsHero() {
   const root = useRef<HTMLElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
+  const webgl = useHasWebGL();
 
   useGSAP(
     () => {
@@ -44,17 +50,35 @@ export default function InsightsHero() {
       aria-labelledby="insights-title"
       className="relative overflow-hidden pt-36 pb-24 lg:h-[calc(740*var(--u))] lg:pt-[calc(308*var(--u))] lg:pb-0"
     >
+      {webgl && (
+        <Three>
+          {/* The wash below, slowly rippling (the still <Image> stays under it: first paint + LCP) */}
+          <Suspense fallback={null}>
+            <FooterSilk anchor={wash} src="/images/brands-page/hero-bg.webp" imgAspect={1512 / 902} opacity={1} amp={1.6} sheen={0} align="top" mirror underlay />
+          </Suspense>
+        </Three>
+      )}
+
       {/* Pale blue light wash, served as-is (recompressing leaves blocks in the gradient) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20">
+      <div ref={wash} aria-hidden className="pointer-events-none absolute inset-0 -z-20">
         <Image src="/images/brands-page/hero-bg.webp" alt="" fill priority unoptimized sizes="100vw" className="object-cover object-top" />
+        {/* The top-right blue again, turned round, at the bottom left; same as FooterSilk's mirror */}
+        <Image
+          src="/images/brands-page/hero-bg.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="-translate-y-[12%] rotate-180 object-cover object-top mix-blend-multiply [mask-image:linear-gradient(to_left,#000_25%,transparent_55%)]"
+        />
       </div>
-      {/* White blur that fades the wash into the page (Figma y 706) */}
+      {/* White blur that fades the wash into the page (Figma y 706); above the canvas, so it covers the moving wash too */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-[-2%] -bottom-4 -z-10 h-16 bg-white blur-[14px] lg:-bottom-[calc(40*var(--u))] lg:h-[calc(76*var(--u))] lg:blur-[calc(13.8*var(--u))]"
+        className="pointer-events-none absolute inset-x-[-2%] -bottom-4 h-16 bg-white blur-[14px] lg:-bottom-[calc(40*var(--u))] lg:h-[calc(76*var(--u))] lg:blur-[calc(13.8*var(--u))]"
       />
 
-      <div className="inh-body mx-auto w-full px-(--gutter) lg:w-[calc(1333*var(--u))] lg:px-0">
+      <div className="inh-body relative mx-auto w-full px-(--gutter) lg:w-[calc(1333*var(--u))] lg:px-0">
         {/* Audiowide 70 / 1.122 (1.062 + the word masks' 0.06em) */}
         <h1 id="insights-title" className="font-display text-[clamp(34px,9.6vw,60px)] leading-[1.062] text-navy lg:text-[calc(70*var(--u))]">
           <MaskedWords words={TITLE} wordClass="inh-word js-reveal" accentClass="font-jakarta font-bold text-brand" />

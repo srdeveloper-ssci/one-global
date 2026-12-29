@@ -136,7 +136,9 @@ export default function CoreValues() {
                 {/* Hairlines (navy): under the top row (with gaps at the dividers); left of columns 2 + 3 */}
                 <span
                   aria-hidden
-                  className={`cv-hline absolute inset-x-0 bottom-0 h-px bg-navy ${top ? col.line : "lg:hidden"} ${i === VALUES.length - 1 ? "hidden" : ""}`}
+                  className={`cv-hline absolute inset-x-0 bottom-0 h-px bg-navy ${top ? col.line : "lg:hidden"} ${
+                    i === VALUES.length - 1 ? "hidden" : i === VALUES.length - 2 ? "sm:max-lg:hidden" : ""
+                  }`}
                 />
                 {i >= 2 && (
                   <span aria-hidden className="cv-vline absolute top-0 bottom-0 left-0 hidden w-px bg-navy lg:block" />

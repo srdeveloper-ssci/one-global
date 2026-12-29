@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
 import { useHasWebGL } from "@/lib/webgl";
 import { homeAboutFontVariables } from "@/lib/fonts";
 import { Three } from "@/components/canvas/tunnel";
@@ -166,7 +166,7 @@ export default function About() {
         // Separate tweens with uneven durations so the motion never visibly loops.
         // (x / y / rotation / scale here; the scroll parallax above uses yPercent, so they add up.)
         const drift = (sel: string, o: { x: number; y: number; rot: number; s: number; d: number }) => {
-          const loop = { repeat: -1, yoyo: true, ease: "sine.inOut" };
+          const loop = { repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" };
           gsap.to(sel, { x: o.x, duration: o.d, ...loop });
           gsap.to(sel, { y: o.y, duration: o.d * 1.37, ...loop });
           gsap.to(sel, { rotation: o.rot, duration: o.d * 1.9, ...loop });
@@ -179,7 +179,7 @@ export default function About() {
           drift(".about-haze-a", { x: 60, y: -40, rot: 18, s: 1.12, d: 7 });
           drift(".about-haze-b", { x: -70, y: 45, rot: -22, s: 1.15, d: 8.5 });
         } else {
-          const loop = { repeat: -1, yoyo: true, ease: "sine.inOut" };
+          const loop = { repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" };
           gsap.to(".about-haze-a", { x: 30, y: -20, rotation: 12, duration: 8, ...loop });
           gsap.to(".about-haze-b", { x: -35, y: 25, rotation: -14, duration: 9, ...loop });
         }

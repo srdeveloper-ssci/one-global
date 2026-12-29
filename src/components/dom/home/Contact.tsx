@@ -81,7 +81,7 @@ export default function Contact() {
       className="relative overflow-hidden py-24 text-center lg:h-[calc(565*var(--u))] lg:p-0"
     >
       {webgl && (
-        <Three>
+        <Three defer={root}>
           <Suspense fallback={null}>
             <GlassRibbons anchor={frame} edge={root} globes={GLOBES} />
           </Suspense>

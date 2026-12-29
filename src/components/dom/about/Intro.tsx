@@ -24,11 +24,13 @@ export default function AboutIntro() {
         gsap.from(".ai-lead", { autoAlpha: 0, y: 40, clipPath: "inset(0 0 100% 0)", duration: 1.3, ease: "power4.out", scrollTrigger: enter(".ai-lead") });
         gsap.from(".ai-copy > *", { autoAlpha: 0, y: 28, duration: 1, stagger: 0.15, ease: "power3.out", scrollTrigger: enter(".ai-copy") });
 
+        // Phones: half the drift, so the photos never reach the copy below them
+        const drift = window.matchMedia("(min-width: 1024px)").matches ? 1 : 0.5;
         // Photos: unmask upward, then drift at different speeds (parallax)
         gsap.utils.toArray<HTMLElement>(".ai-photo").forEach((el, i) => {
           gsap.from(el, { clipPath: "inset(100% 0 0 0 round 26px)", duration: 1.4, delay: i * 0.15, ease: "power4.out", scrollTrigger: enter(".ai-photos") });
           gsap.from(el.querySelector("img"), { scale: 1.25, duration: 1.8, delay: i * 0.15, ease: "power3.out", scrollTrigger: enter(".ai-photos") });
-          gsap.fromTo(el, { y: i ? 60 : 30 }, { y: i ? -60 : -30, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+          gsap.fromTo(el, { y: (i ? 60 : 30) * drift }, { y: (i ? -60 : -30) * drift, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
         });
       });
     },
@@ -88,7 +90,7 @@ export default function AboutIntro() {
         </div>
 
         {/* Arial 18 / 26, #2c5380, justified — 427 wide at (999, 278) */}
-        <div className="ai-copy mt-10 space-y-[26px] font-body text-[16px] leading-[24px] text-body lg:absolute lg:top-[calc(278*var(--u))] lg:left-[calc(999*var(--u))] lg:mt-0 lg:w-[calc(427*var(--u))] lg:space-y-[calc(26*var(--u))] lg:text-justify lg:text-[calc(18*var(--u))] lg:leading-[calc(26*var(--u))]">
+        <div className="ai-copy mt-10 space-y-[26px] font-body text-[16px] leading-[24px] text-body lg:absolute lg:top-[calc(278*var(--u))] lg:left-[calc(999*var(--u))] lg:mt-0 lg:w-[calc(427*var(--u))] lg:space-y-[calc(26*var(--u))] lg:text-justify lg:text-[max(12px,calc(18*var(--u)))] lg:leading-[calc(26*var(--u))]">
           <p>
             We are pioneering new ideas and experiences and delivering exceptional places to enjoy them in. Our 4
             unique brands{" "}

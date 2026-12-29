@@ -19,7 +19,7 @@ const CARDS = [
     // label (30, 25); hairline x 321, y 38 → 220; body Arial 16 / 23 at (29, 229), 302 wide
     label_pos: "lg:top-[calc(25*var(--u))] lg:left-[calc(30*var(--u))]",
     line: "lg:top-[calc(38*var(--u))] lg:left-[calc(321*var(--u))] lg:h-[calc(182*var(--u))]",
-    text: "lg:top-[calc(229*var(--u))] lg:left-[calc(29*var(--u))] lg:w-[calc(302*var(--u))] lg:text-[calc(16*var(--u))] lg:leading-[calc(23*var(--u))]",
+    text: "lg:top-[calc(229*var(--u))] lg:left-[calc(29*var(--u))] lg:w-[calc(302*var(--u))] lg:text-[max(12px,calc(16*var(--u)))] lg:leading-[calc(23*var(--u))]",
   },
   {
     // Blur_bottom 2867:1239 — 360 × 368 at (1120, 356)
@@ -29,7 +29,7 @@ const CARDS = [
     // label (32, 24); hairline x 324, y 35 → 219; body Arial 13 / 19 at (29, 233), 295 wide
     label_pos: "lg:top-[calc(24*var(--u))] lg:left-[calc(32*var(--u))]",
     line: "lg:top-[calc(35*var(--u))] lg:left-[calc(324*var(--u))] lg:h-[calc(184*var(--u))]",
-    text: "lg:top-[calc(233*var(--u))] lg:left-[calc(29*var(--u))] lg:w-[calc(295*var(--u))] lg:text-[calc(13*var(--u))] lg:leading-[calc(19*var(--u))]",
+    text: "lg:top-[calc(233*var(--u))] lg:left-[calc(29*var(--u))] lg:w-[calc(295*var(--u))] lg:text-[max(12px,calc(13*var(--u)))] lg:leading-[max(15px,calc(19*var(--u)))]",
   },
 ];
 
@@ -99,8 +99,8 @@ export default function VisionMission() {
           dark seam along the panel's top edge. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:bottom-auto lg:h-[calc(793*var(--u))]">
         <div className="absolute inset-x-0 top-0 bottom-0 overflow-hidden lg:top-[calc(22*var(--u))]">
-          <div className="vm-bg absolute -inset-x-[2%] -inset-y-[10%] blur-[12px]">
-            <Image src="/images/about-page/vision-bg.webp" alt="" fill sizes="100vw" className="object-cover" />
+          <div className="vm-bg absolute -inset-x-8 -inset-y-[10%] blur-[12px]">
+            <Image src="/images/about-page/vision-bg.webp" alt="" fill sizes="(min-width: 1024px) 100vw, 50vw" className="object-cover" />
           </div>
         </div>
         <div className="absolute inset-0 bg-glass" />
@@ -143,10 +143,10 @@ export default function VisionMission() {
             <span className="vm-our -my-[0.2em] inline-block py-[0.2em]">Our</span>
           </p>
           <div className="mt-4 flex items-center gap-6 lg:absolute lg:top-[calc(705*var(--u))] lg:left-[calc(60*var(--u))] lg:mt-0 lg:gap-0">
-            <p className="vm-focus-text font-body text-eyebrow lg:w-[calc(253*var(--u))] lg:text-[calc(17*var(--u))] lg:leading-[calc(26*var(--u))]">
+            <p className="vm-focus-text font-body whitespace-nowrap text-eyebrow max-[400px]:tracking-[0.55em] lg:w-[calc(253*var(--u))] lg:text-[calc(17*var(--u))] lg:leading-[calc(26*var(--u))]">
               MAIN FOCUS
             </p>
-            <span aria-hidden className="vm-focus-line block h-px w-[90px] bg-white lg:w-[calc(119*var(--u))]" />
+            <span aria-hidden className="vm-focus-line block h-px w-[90px] min-w-0 lg:shrink-0 bg-white lg:w-[calc(119*var(--u))]" />
           </div>
         </div>
 
@@ -154,12 +154,12 @@ export default function VisionMission() {
         <ul className="vm-cards mt-12 grid gap-6 sm:grid-cols-2 lg:static lg:mt-0 lg:block">
           {CARDS.map((c) => (
             <li key={c.label} className={`vm-card lg:absolute lg:w-[calc(360*var(--u))] ${c.pos}`}>
-              <div className="vm-card-tilt relative h-full min-h-[300px] rounded-3xl border border-white bg-glass px-7 pt-6 pb-7 backdrop-blur-glass lg:min-h-0 lg:rounded-[calc(40*var(--u))] lg:p-0">
-                <h3 className={`vm-text font-body text-[15px] leading-[26px] lg:absolute lg:text-[calc(15*var(--u))] lg:leading-[calc(26*var(--u))] ${c.label_pos}`}>
+              <div className="vm-card-tilt relative h-full rounded-3xl border border-white bg-glass px-7 pt-6 pb-7 lg:backdrop-blur-glass lg:rounded-[calc(40*var(--u))] lg:p-0">
+                <h3 className={`vm-text font-body text-[15px] leading-[26px] lg:absolute lg:text-[max(12px,calc(15*var(--u)))] lg:leading-[calc(26*var(--u))] ${c.label_pos}`}>
                   {c.label}
                 </h3>
-                <span aria-hidden className={`vm-line absolute top-10 right-7 h-[45%] w-[0.6px] bg-white lg:right-auto ${c.line}`} />
-                <p className={`vm-text mt-32 pr-10 font-body text-[15px] leading-[22px] lg:absolute lg:mt-0 lg:pr-0 lg:text-justify ${c.text}`}>
+                <span aria-hidden className={`vm-line absolute top-10 right-7 h-[45%] w-[0.6px] bg-white lg:right-auto lg:max-xl:h-[calc(125*var(--u))] ${c.line}`} />
+                <p className={`vm-text mt-14 pr-10 font-body text-[15px] leading-[22px] lg:absolute lg:mt-0 lg:pr-0 lg:text-justify lg:max-xl:top-auto lg:max-xl:bottom-[calc(24*var(--u))] ${c.text}`}>
                   {c.body}
                 </p>
               </div>

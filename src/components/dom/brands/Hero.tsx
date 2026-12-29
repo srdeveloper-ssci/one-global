@@ -5,6 +5,7 @@ import { Suspense, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
+import FooterSilk from "@/components/canvas/FooterSilk";
 import GlossStars from "@/components/canvas/GlossStars";
 import { ArrowButton } from "@/components/ui/Button";
 import { MaskedWords } from "@/components/ui/MaskedWords";
@@ -13,7 +14,7 @@ import { MaskedWords } from "@/components/ui/MaskedWords";
  * Brands page hero — Figma frame "Brands" (2877:1418), y 0 → 808. The frame is 1523 wide.
  * Desktop (lg+) places elements at Figma coordinates via --u; mobile stacks them, centred.
  * The two glossy star images are drawn in 3D by GlossStars, centred on their anchors
- * (the images stay as the no-WebGL fallback). Title and button are centred on the page
+ * (the images stay as the no-WebGL fallback). The background artwork moves slowly, like the footer's. Title and button are centred on the page
  * (in Figma they sit 14 and 26 px left of centre).
  */
 
@@ -28,6 +29,7 @@ const TITLE = [
 
 export default function BrandsHero() {
   const root = useRef<HTMLElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
   const large = useRef<HTMLDivElement>(null);
   const small = useRef<HTMLDivElement>(null);
   const webgl = useHasWebGL();
@@ -68,6 +70,10 @@ export default function BrandsHero() {
     >
       {webgl && (
         <Three>
+          {/* The wash below, slowly rippling (the still <Image> stays under it: first paint + LCP) */}
+          <Suspense fallback={null}>
+            <FooterSilk anchor={wash} src="/images/brands-page/hero-bg.webp" imgAspect={1512 / 902} opacity={1} amp={1.6} sheen={0} align="top" mirror underlay />
+          </Suspense>
           <Suspense fallback={null}>
             <GlossStars
               section={root}
@@ -82,8 +88,17 @@ export default function BrandsHero() {
 
       {/* Pale blue light wash (Figma "Rectangle 111145239") — beneath the 3D canvas. Served as-is:
           the image optimizer's recompression leaves visible blocks in the soft gradient. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20">
+      <div ref={wash} aria-hidden className="pointer-events-none absolute inset-0 -z-20">
         <Image src="/images/brands-page/hero-bg.webp" alt="" fill priority unoptimized sizes="100vw" className="object-cover object-top" />
+        {/* The top-right blue again, turned round, at the bottom left (not in Figma); same as FooterSilk's mirror */}
+        <Image
+          src="/images/brands-page/hero-bg.webp"
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="-translate-y-[12%] rotate-180 object-cover object-top mix-blend-multiply [mask-image:linear-gradient(to_left,#000_25%,transparent_55%)]"
+        />
       </div>
 
       {/* Star anchors: a box from tip to tip (Figma centres 1344,657 and 259,202) */}

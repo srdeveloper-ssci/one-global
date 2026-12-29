@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useScrollStore } from "@/lib/store";
+import { isLowPowerDevice } from "@/lib/webgl";
 
 /**
  * Lenis smooth scroll driven by GSAP's ticker, so ScrollTrigger and the
@@ -45,7 +46,8 @@ function LenisBridge() {
   useEffect(() => {
     if (!lenis) return;
     const update = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(update);
+    // phones: ahead of GSAP, so Lenis reads the scroll position before styles change (see PhoneLoop)
+    gsap.ticker.add(update, false, isLowPowerDevice());
     gsap.ticker.lagSmoothing(0);
     return () => gsap.ticker.remove(update);
   }, [lenis]);

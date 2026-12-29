@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Suspense, useCallback, useRef, useState } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
 import { useHasWebGL } from "@/lib/webgl";
 import { Three } from "@/components/canvas/tunnel";
 import { ArrowButton } from "@/components/ui/Button";
@@ -311,12 +311,12 @@ export default function Philosophy() {
 
         // Slow idle float, out of phase
         gsap.utils.toArray<HTMLElement>(".ph-float").forEach((el, i) => {
-          gsap.to(el, { y: -8, duration: 2.8 + i * 0.35, delay: i * 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          gsap.to(el, { y: -8, duration: 2.8 + i * 0.35, delay: i * 0.4, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
         });
-        gsap.to(".ph-globe", { rotation: 360, duration: 14, repeat: -1, ease: "none" });
+        gsap.to(".ph-globe", { rotation: 360, duration: 14, repeat: -1, scrollTrigger: whileOnScreen(root.current), ease: "none" });
 
         gsap.from(".ph-cta", { autoAlpha: 0, y: 28, duration: 1, ease: "power3.out", scrollTrigger: enter(".ph-cta", "top 92%") });
-        gsap.to(".ph-haze", { x: -30, y: 25, rotation: -12, scale: 1.1, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(".ph-haze", { x: -30, y: 25, rotation: -12, scale: 1.1, duration: 7, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
       });
 
       // Pointer parallax across the collage (desktop mice only)
@@ -362,7 +362,7 @@ export default function Philosophy() {
 
       {/* WebGL ribbons for both bands (own Suspense, like every 3D piece in the shared canvas) */}
       {webgl && (
-        <Three>
+        <Three defer={root}>
           <Suspense fallback={null}>
             <RibbonBand anchor={bandTop} text={BAND_TEXT} onReady={onTopReady} />
             <RibbonBand anchor={bandBottom} text={BAND_TEXT} dir={-1} phase={2.1} onReady={onBottomReady} />

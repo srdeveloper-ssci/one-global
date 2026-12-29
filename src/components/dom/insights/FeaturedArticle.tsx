@@ -54,7 +54,7 @@ export default function FeaturedArticle() {
       className={`${inter.variable} relative py-12 lg:pt-[calc(61*var(--u))] lg:pb-[calc(130*var(--u))]`}
     >
       {!PHOTO && webgl && (
-        <Three>
+        <Three defer={root}>
           <Suspense fallback={null}>
             <GlossStars section={slot} stars={[{ anchor: star, roll: -0.35, dir: 1, phase: 1.2 }]} />
           </Suspense>

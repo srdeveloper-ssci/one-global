@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { PillButton } from "@/components/ui/Button";
 
@@ -35,9 +35,26 @@ export default function Header() {
     { scope: root },
   );
 
+  // Open menu: a tap anywhere outside the header, or Escape, closes it
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <header ref={root} className="js-reveal fixed inset-x-0 top-0 z-50">
-      <div className="container-header relative mt-3 flex h-16 items-center glass rounded-pill bg-white/40 px-4 lg:mt-[calc(34*var(--u))] lg:h-[calc(72*var(--u))] lg:bg-glass lg:px-0">
+      <div className="container-header relative mt-3 flex h-16 items-center glass rounded-pill bg-white/85 px-4 max-lg:backdrop-blur-none lg:mt-[calc(34*var(--u))] lg:h-[calc(72*var(--u))] lg:bg-glass lg:px-0">
         {/* Logo + soft glow */}
         <Link
           href="/"
@@ -85,10 +102,10 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Contact button (Figma "Get Started Button": 138 × 52, gradient, 17px) */}
+        {/* Contact button, desktop only: on phones it is in the menu (Figma "Get Started Button": 138 × 52, gradient, 17px) */}
         <PillButton
           href="/contact"
-          className="ml-auto hidden lg:absolute lg:top-[calc(10*var(--u))] lg:right-[calc(12*var(--u))] lg:flex lg:h-[calc(52*var(--u))] lg:w-[calc(138*var(--u))] lg:px-0 lg:text-[calc(17*var(--u))]"
+          className="max-lg:hidden lg:absolute lg:top-[calc(10*var(--u))] lg:right-[calc(12*var(--u))] lg:flex lg:h-[calc(52*var(--u))] lg:w-[calc(138*var(--u))] lg:px-0 lg:text-[calc(17*var(--u))]"
         >
           Contact Us
         </PillButton>
@@ -112,13 +129,14 @@ export default function Header() {
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="glass mx-3 mt-2 flex flex-col gap-1 rounded-3xl bg-white/85 p-4 lg:hidden"
+          // any link in it closes the menu, Contact Us included
+          onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}
+          className="glass mx-3 mt-2 flex flex-col gap-1 rounded-3xl bg-white/95 backdrop-blur-none p-4 lg:hidden"
         >
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setOpen(false)}
               className="rounded-xl px-3 py-2 text-text hover:bg-ice"
             >
               {item.label === "HOME" ? "Home" : item.label}

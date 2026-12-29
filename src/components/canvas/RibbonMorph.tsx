@@ -26,6 +26,9 @@ import { ARC, MAIN, createRibbon, setReveal } from "./RibbonGlobe";
  * Each shape forms as its section's top crosses 95% → 30% of the screen, and is pinned to its
  * section (or an anchor inside it), so it scrolls with the content it belongs to.
  *
+ * With `only="faq"` (Brands page) there is just the FAQ strip: it draws itself on along its length
+ * as the section comes in, and stays there.
+ *
  * One ribbon mesh (same rows/columns for every shape). Only the current pair of shapes is loaded:
  * `position`/`normal` = shape i, `posB`/`nrmB` = shape i + 1. The vertex shader places each one
  * (centre, rotation, scale per end) and blends them per vertex, so the ribbon peels from one end
@@ -630,6 +633,10 @@ const STOPS: StopDef[] = [
   },
 ];
 
+/** Just the FAQ strip, for pages without the travelling ribbon (both shape slots hold it). */
+const FAQ_STOP = STOPS.find((d) => d.section === "#faq")!;
+const FAQ_ONLY: StopDef[] = [FAQ_STOP, FAQ_STOP];
+
 // ---------------------------------------------------------------- shader
 
 const VERT_HEAD = /* glsl */ `
@@ -769,8 +776,9 @@ if (vOrb > 0.001) {
 }
 `;
 
-/** Index of the stop where the strip takes on the orb's look. */
-const ORB_STOP = 1;
+/** The stop where the strip takes on the orb's look, and the footer wordmark's (always the last). */
+const ORB_STOP = STOPS[1];
+const WORD_STOP = STOPS[STOPS.length - 1];
 const ORB_TEX = "/textures/about-orb-clouds.webp";
 
 type U = { value: number };
@@ -834,9 +842,8 @@ function patchMaterial(shader: THREE.WebGLProgramParametersWithUniforms, m: THRE
 const m4 = new THREE.Matrix4();
 const m4b = new THREE.Matrix4();
 
-/** Screen-space pose of stop i this frame. */
-function poseOf(i: number, c: Ctx, live: Live, out: Pose) {
-  const d = STOPS[i];
+/** Screen-space pose of a stop this frame. */
+function poseOf(d: StopDef, c: Ctx, live: Live, out: Pose) {
   const el = document.querySelector(d.anchor);
   const rect = el ? el.getBoundingClientRect() : new DOMRect(0, 0, c.W, c.H);
   out.x = rect.left + rect.width * d.fx - c.W / 2;
@@ -876,12 +883,12 @@ function uploadPose(u: Uniforms, a: Pose, b: Pose) {
   u.uRipB.value = b.ripple;
 }
 
-function uploadOrbLook(u: Uniforms, i: number) {
+function uploadOrbLook(u: Uniforms, a: StopDef, b: StopDef) {
   const ready = u.uOrbTex.value !== null;
-  u.uOrbA.value = ready && i === ORB_STOP ? 1 : 0;
-  u.uOrbB.value = ready && i + 1 === ORB_STOP ? 1 : 0;
+  u.uOrbA.value = ready && a === ORB_STOP ? 1 : 0;
+  u.uOrbB.value = ready && b === ORB_STOP ? 1 : 0;
   // footer wordmark (the last stop, so always shape B): its wave + look; texture when loaded
-  u.uWordB.value = i + 1 === STOPS.length - 1 ? 1 : 0;
+  u.uWordB.value = b === WORD_STOP ? 1 : 0;
   u.uWordTex.value = ready ? 1 : 0;
 }
 
@@ -897,7 +904,8 @@ const newPose = (): Pose => ({ x: 0, y: 0, z: 0, scale: 1, rot: new THREE.Matrix
 
 // ---------------------------------------------------------------- component
 
-export default function RibbonMorph() {
+export default function RibbonMorph({ only }: { only?: "faq" }) {
+  const stops = only === "faq" ? FAQ_ONLY : STOPS;
   const lowPower = useLowPower();
 
   // The ribbon mesh (rows × cols match the hero globe, so the globe shape is its rest pose)
@@ -989,6 +997,13 @@ export default function RibbonMorph() {
     if (!me || !m) return;
     const s = state.current;
     const { width: W, height: H } = three.size;
+    if (only) {
+      // on its own in one section: nothing to do while that is off screen
+      const sec = document.querySelector(stops[stops.length - 1].section)?.getBoundingClientRect();
+      me.visible = !!sec && sec.bottom > -H * 0.2 && sec.top < H * 1.2;
+      if (arcGroup.current) arcGroup.current.visible = false;
+      if (!me.visible) return;
+    }
     const upp = three.viewport.height / H; // world units per CSS px at z = 0
     const scrollY = window.scrollY;
     const mobile = lowPower || W < 768;
@@ -1003,9 +1018,9 @@ export default function RibbonMorph() {
       s.key = key;
       const rows = ribbon.r.cfg.segments + 1;
       const cols = ribbon.r.cfg.widthSegs + 1;
-      s.shapes = STOPS.map((d) => d.build(rows, cols, ctx, ribbon.globe));
+      s.shapes = stops.map((d) => d.build(rows, cols, ctx, ribbon.globe));
       s.pair = -1; // reload the current pair
-      const letters = s.shapes[STOPS.length - 1].letter;
+      const letters = s.shapes[stops.length - 1].letter;
       const la = me.geometry.attributes.aLetter as THREE.BufferAttribute | undefined;
       if (letters && la) {
         (la.array as Float32Array).set(letters);
@@ -1017,15 +1032,15 @@ export default function RibbonMorph() {
     // A section near the page end may never get that high: it then finishes where it stops
     const maxScroll = document.documentElement.scrollHeight - H;
     let target = 0;
-    for (let k = 1; k < STOPS.length; k++) {
-      const sec = document.querySelector(STOPS[k].section);
+    for (let k = 1; k < stops.length; k++) {
+      const sec = document.querySelector(stops[k].section);
       if (!sec) continue;
       const top = sec.getBoundingClientRect().top;
       const end = Math.min(H * 0.9, Math.max(H * 0.3, top + (scrollY - maxScroll)));
       target += THREE.MathUtils.clamp((H * 0.95 - top) / (H * 0.95 - end), 0, 1);
     }
     s.stop = s.reduced ? target : THREE.MathUtils.damp(s.stop, target, 3.2, delta);
-    const i = Math.min(Math.floor(s.stop), STOPS.length - 2);
+    const i = Math.min(Math.floor(s.stop), stops.length - 2);
     const f = THREE.MathUtils.clamp(s.stop - i, 0, 1);
     if (i !== s.pair) {
       loadPair(me, s.shapes, i);
@@ -1034,17 +1049,17 @@ export default function RibbonMorph() {
 
     // --- poses of the two shapes in play
     const live: Live = { t: s.reduced ? 0 : three.clock.elapsedTime, px: three.pointer.x, py: three.pointer.y, scrollY, intro: intro.current };
-    poseOf(i, ctx, live, s.a);
-    poseOf(i + 1, ctx, live, s.b);
+    poseOf(stops[i], ctx, live, s.a);
+    poseOf(stops[i + 1], ctx, live, s.b);
 
     // Mesh lives in screen px (y up, origin at the screen centre); the group scales px to world
     me.scale.setScalar(upp);
 
     // --- draw-on intro; the thin outer arc belongs to the hero globe only
-    setReveal(ribbon.r, intro.current.reveal);
+    setReveal(ribbon.r, only ? f : intro.current.reveal); // FAQ strip alone: drawn on by the scroll
     const ag = arcGroup.current;
-    const last = STOPS.length - 2;
-    const arcPose = i === 0 ? s.a : null;
+    const last = stops.length - 2;
+    const arcPose = !only && i === 0 ? s.a : null;
     if (ag) {
       ag.visible = !!arcPose;
       if (arcPose) {
@@ -1057,7 +1072,7 @@ export default function RibbonMorph() {
     }
 
     // Footer: once the ribbon has written the wordmark, fade out the outline one under it
-    const arrived = i === last && f > 0.93;
+    const arrived = !only && i === last && f > 0.93;
     if (arrived !== s.wordLive) {
       s.wordLive = arrived;
       setWordmarkLive(arrived);
@@ -1066,8 +1081,8 @@ export default function RibbonMorph() {
     if (u) {
       uploadPose(u, s.a, s.b);
       u.uOrbTex.value = orbTex.current;
-      uploadOrbLook(u, i);
-      u.uMorph.value = f;
+      uploadOrbLook(u, stops[i], stops[i + 1]);
+      u.uMorph.value = only ? 0 : f;
       u.uFlow.value = (scrollY / H) * 1.6;
       if (!s.reduced) u.uTime.value += delta;
     }

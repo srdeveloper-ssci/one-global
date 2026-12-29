@@ -1,13 +1,12 @@
 import Image from "next/image";
 
 type Props = {
+  /** Use "\n" to choose where it breaks: keep lines short, the disc turns pale toward its rim */
   label: string;
   /** Renders a link when set; otherwise a decorative (aria-hidden) element. */
   href?: string;
   /** Position/visibility classes. The caller must position it (e.g. `absolute`). */
   className?: string;
-  /** Label top offset in Figma px: 45 for a two-line label, 54 for one line. */
-  labelTop?: number;
 };
 
 /**
@@ -15,7 +14,7 @@ type Props = {
  * Figma "EXPLORE OUR BRANDS" (hero) / "OUR BRANDS" (Brands section), 127 × 126.
  * Desktop-only element sized in Figma px (--u).
  */
-export function GlassBadge({ label, href, className = "", labelTop = 45 }: Props) {
+export function GlassBadge({ label, href, className = "" }: Props) {
   const Tag = href ? "a" : "div";
   return (
     <Tag
@@ -54,19 +53,16 @@ export function GlassBadge({ label, href, className = "", labelTop = 45 }: Props
           style={{ left: `calc(${x} * var(--u))`, top: `calc(${y} * var(--u))` }}
         />
       ))}
-      <span
-        className="absolute left-[calc(12*var(--u))] w-[calc(104*var(--u))] text-center font-dm text-[calc(14*var(--u))] leading-[1.172] font-semibold text-white"
-        style={{ top: `calc(${labelTop} * var(--u))` }}
-      >
-        {label}
+      {/* Label + arrow, centred in the disc as one group */}
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-[calc(9*var(--u))]">
+        <span className="max-w-[calc(104*var(--u))] text-center font-dm text-[calc(14*var(--u))] leading-[1.172] font-semibold whitespace-pre-line text-white">
+          {label}
+        </span>
+        {/* the file is a right-pointing 18 × 7 arrow: turned inside a box of its real, upright size */}
+        <span className="relative h-[calc(18*var(--u))] w-[calc(7*var(--u))] transition-transform duration-300 group-hover:translate-y-1">
+          <Image src="/images/hero/arrow-down.svg" alt="" width={18} height={7} className="absolute top-1/2 left-1/2 w-[calc(18*var(--u))] max-w-none -translate-1/2 rotate-90" />
+        </span>
       </span>
-      <Image
-        src="/images/hero/arrow-down.svg"
-        alt=""
-        width={18}
-        height={7}
-        className="absolute top-[calc(91*var(--u))] left-[calc(55*var(--u))] w-[calc(18*var(--u))] rotate-90 transition-transform duration-300 group-hover:translate-y-1"
-      />
     </Tag>
   );
 }

@@ -102,8 +102,7 @@ export default function ContactHero() {
           {/* SCROLL DOWN glass badge (127 × 126, centred at y 449) — desktop only */}
           <GlassBadge
             href="#contact-details"
-            label="SCROLL DOWN"
-            labelTop={41}
+            label={"SCROLL\nDOWN"}
             className="chh-badge js-reveal absolute top-[calc(449*var(--u))] left-[calc((1512-127)/2*var(--u))] hidden lg:block"
           />
         </div>

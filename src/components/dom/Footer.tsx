@@ -108,7 +108,7 @@ export default function Footer() {
     >
       {/* The panel's ribbon artwork, slowly rippling (WebGL; replaces the <Image> below) */}
       {webgl && (
-        <Three>
+        <Three defer={panel}>
           <Suspense fallback={null}>
             <FooterSilk anchor={panel} />
           </Suspense>
@@ -219,7 +219,7 @@ export default function Footer() {
           </p>
           <ul className="flex items-center lg:absolute lg:top-[calc(20*var(--u))] lg:left-[calc(1210*var(--u))]">
             <li>
-              <Link href="/privacy" className="hover:text-brand">
+              <Link href="/privacy" className="hover:text-brand max-lg:-my-3 max-lg:inline-block max-lg:py-3">
                 Privacy Policy
               </Link>
             </li>
@@ -228,7 +228,7 @@ export default function Footer() {
               className="mx-[14px] h-[20px] w-px bg-slate lg:mx-[calc(14*var(--u))] lg:h-[calc(20*var(--u))]"
             />
             <li>
-              <Link href="/terms" className="hover:text-brand">
+              <Link href="/terms" className="hover:text-brand max-lg:-my-3 max-lg:inline-block max-lg:py-3">
                 Terms
               </Link>
             </li>

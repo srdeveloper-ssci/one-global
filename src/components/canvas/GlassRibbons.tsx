@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { isLowPowerDevice } from "@/lib/webgl";
 
 /**
  * Contact "Transparent glass ribbon globe" (Figma), left and right edge of the section.
@@ -23,6 +24,8 @@ import * as THREE from "three";
  */
 
 const MODEL = "/models/glass-globe.glb";
+// half-size copies for phones/tablets, where a globe is only ~200 device px across
+const TEXTURES_SMALL = ["/textures/glass-globe-front-512.webp", "/textures/glass-globe-back-512.webp"];
 const TEXTURES = ["/textures/glass-globe-front.webp", "/textures/glass-globe-back.webp"];
 
 export type GlassGlobe = {
@@ -102,7 +105,8 @@ export default function GlassRibbons({
 
   const { nodes } = useGLTF(MODEL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const geometry = nodes.GlassGlobe.geometry;
-  const [front, back] = useTexture(TEXTURES, (loaded) => {
+  const textures = useMemo(() => (isLowPowerDevice() ? TEXTURES_SMALL : TEXTURES), []);
+  const [front, back] = useTexture(textures, (loaded) => {
     for (const t of loaded) {
       t.colorSpace = THREE.NoColorSpace;
       t.flipY = false; // glTF UV convention

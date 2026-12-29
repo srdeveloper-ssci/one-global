@@ -46,9 +46,10 @@ export default function AboutStory() {
         gsap.from(".as-photo-b", { autoAlpha: 0, y: 120, x: 40, rotate: 8, duration: 1.4, delay: 0.25, ease: "power3.out", scrollTrigger: enter(".as-photos") });
         gsap.from(".as-pill", { autoAlpha: 0, scale: 0.5, duration: 0.8, stagger: 0.2, delay: 0.9, ease: "back.out(2)", scrollTrigger: enter(".as-photos") });
         gsap.from(".as-cta", { autoAlpha: 0, y: 24, duration: 1, delay: 0.6, ease: "power3.out", scrollTrigger: enter(".as-photos") });
-        // …then drift at different speeds
+        // …then drift at different speeds (half on phones, clear of the CONTACT US button)
+        const drift = window.matchMedia("(min-width: 1024px)").matches ? 70 : 35;
         gsap.fromTo(".as-photo-a", { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: scrub });
-        gsap.fromTo(".as-photo-b-drift", { y: 70 }, { y: -70, ease: "none", scrollTrigger: scrub });
+        gsap.fromTo(".as-photo-b-drift", { y: drift }, { y: -drift, ease: "none", scrollTrigger: scrub });
       });
     },
     { scope: root },
@@ -138,19 +139,19 @@ export default function AboutStory() {
 
           <div className="as-copy mt-6 font-body text-muted lg:mt-0">
             {/* Arial 17 / 24, 578 wide at (746, 448) */}
-            <p className="text-[16px] leading-[24px] lg:absolute lg:top-[calc(448*var(--u))] lg:left-[calc(746*var(--u))] lg:w-[calc(578*var(--u))] lg:text-[calc(17*var(--u))] lg:leading-[calc(24*var(--u))]">
+            <p className="text-[16px] leading-[24px] lg:absolute lg:top-[calc(448*var(--u))] lg:left-[calc(746*var(--u))] lg:w-[calc(578*var(--u))] lg:text-[max(12px,calc(17*var(--u)))] lg:max-xl:w-[calc(660*var(--u))] lg:leading-[calc(24*var(--u))]">
               Our purpose is to make unforgettable experiences, in whatever form that they take. At{" "}
               <strong>{COMPANY}</strong>, we are passionate about evolving how people stay, play and unwind. From
               hospitality to entertainment, <strong>{COMPANY}</strong> was set up with the intent to transform the
               world of hospitality and entertainment and leisure.
             </p>
             {/* Arial 16 / 21, 584 wide at (749, 608) and (749, 715) */}
-            <p className="mt-5 text-[15px] leading-[21px] lg:absolute lg:top-[calc(608*var(--u))] lg:left-[calc(749*var(--u))] lg:mt-0 lg:w-[calc(584*var(--u))] lg:text-[calc(16*var(--u))] lg:leading-[calc(21*var(--u))]">
+            <p className="mt-5 text-[15px] leading-[21px] lg:absolute lg:top-[calc(608*var(--u))] lg:left-[calc(749*var(--u))] lg:mt-0 lg:w-[calc(584*var(--u))] lg:text-[max(12px,calc(16*var(--u)))] lg:max-xl:w-[calc(660*var(--u))] lg:leading-[calc(21*var(--u))]">
               We do this by developing unique concepts for hospitality and leisure that seamlessly blend experiences
               with quality, and distinction. We aspire to deliver, develop and establish unique and creative concepts
               that people love to engage with.
             </p>
-            <p className="mt-5 text-[15px] leading-[21px] lg:absolute lg:top-[calc(715*var(--u))] lg:left-[calc(749*var(--u))] lg:mt-0 lg:w-[calc(584*var(--u))] lg:text-[calc(16*var(--u))] lg:leading-[calc(21*var(--u))]">
+            <p className="mt-5 text-[15px] leading-[21px] lg:absolute lg:top-[calc(715*var(--u))] lg:left-[calc(749*var(--u))] lg:mt-0 lg:w-[calc(584*var(--u))] lg:text-[max(12px,calc(16*var(--u)))] lg:max-xl:w-[calc(660*var(--u))] lg:leading-[calc(21*var(--u))]">
               Driven by a global outlook and an unceasing quest for excellence, <strong>{COMPANY}</strong> endeavors
               to craft the hospitality of tomorrow by uniting people, concepts, and encounters. Creating
               unforgettable, meaningful moments is the best way to build strong, lasting connections with people.
@@ -158,13 +159,13 @@ export default function AboutStory() {
           </div>
 
           {/* Note with a 3 px #00a1fe bar — bar x 749, y 834 → 905; text at (764, 837) */}
-          <div className="as-note relative mt-10 pl-4 lg:absolute lg:top-[calc(834*var(--u))] lg:left-[calc(747.5*var(--u))] lg:mt-0 lg:h-[calc(71*var(--u))] lg:w-[calc(493*var(--u))] lg:pl-[calc(16*var(--u))]">
+          <div className="as-note relative mt-10 pl-4 lg:absolute lg:top-[calc(834*var(--u))] lg:left-[calc(747.5*var(--u))] lg:mt-0 lg:h-[calc(71*var(--u))] lg:w-[calc(493*var(--u))] lg:max-xl:w-[calc(660*var(--u))] lg:pl-[calc(16*var(--u))]">
             <span aria-hidden className="as-note-bar absolute inset-y-0 left-0 w-[3px] rounded-full bg-electric" />
             <div className="as-note-text font-body lg:pt-[calc(3*var(--u))]">
               <p className="text-[16px] leading-[21px] font-bold text-navy lg:text-[calc(17*var(--u))] lg:leading-[calc(21*var(--u))]">
                 Different brands, one standard.
               </p>
-              <p className="mt-1 text-[14px] leading-[21px] text-muted lg:mt-[calc(5*var(--u))] lg:text-[calc(15*var(--u))] lg:leading-[calc(21*var(--u))]">
+              <p className="mt-1 text-[14px] leading-[21px] text-muted lg:mt-[calc(5*var(--u))] lg:text-[max(12px,calc(15*var(--u)))] lg:leading-[calc(21*var(--u))]">
                 Wherever you spend your time with us, it should be worth coming back for.
               </p>
             </div>

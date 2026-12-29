@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, whileOnScreen } from "@/lib/gsap";
 import { ArrowButton } from "@/components/ui/Button";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { MaskedWords } from "@/components/ui/MaskedWords";
@@ -147,11 +147,11 @@ export default function Brands() {
 
         // …and a slow idle float, out of phase so they never bob together
         gsap.utils.toArray<HTMLElement>(".brand-float").forEach((el, i) => {
-          gsap.to(el, { y: -10, duration: 2.6 + i * 0.45, delay: i * 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          gsap.to(el, { y: -10, duration: 2.6 + i * 0.45, delay: i * 0.5, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
         });
 
         // Haze blob drifts
-        gsap.to(".brands-haze", { x: 40, y: -30, rotation: 14, scale: 1.12, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(".brands-haze", { x: 40, y: -30, rotation: 14, scale: 1.12, duration: 7, repeat: -1, scrollTrigger: whileOnScreen(root.current), yoyo: true, ease: "sine.inOut" });
       });
 
       // Pointer tilt + glare per card (desktop mice only)
@@ -243,7 +243,6 @@ export default function Brands() {
         {/* "OUR BRANDS ↓" glass badge (127 × 126 at 65, 2249) — desktop only */}
         <GlassBadge
           label="OUR BRANDS"
-          labelTop={54}
           className="brands-badge absolute top-[calc(299*var(--u))] left-[calc(65*var(--u))] hidden lg:block"
         />
 
